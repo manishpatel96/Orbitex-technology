@@ -1,0 +1,531 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  WON
+  LOST
+}
+
+enum LeadPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ActivityType {
+  NOTE
+  CALL
+  EMAIL
+  STATUS_CHANGE
+  MEETING
+}
+
+enum InquiryStatus {
+  UNREAD
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum DemoStatus {
+  PENDING
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SHORTLISTED
+  INTERVIEW
+  SELECTED
+  REJECTED
+}
+
+model Role {
+  id          Int              @id @default(autoincrement())
+  name        String           @unique @db.VarChar(50)
+  label       String           @db.VarChar(80)
+  description String?          @db.VarChar(255)
+  users       User[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model Permission {
+  id          Int              @id @default(autoincrement())
+  key         String           @unique @db.VarChar(80)
+  description String?          @db.VarChar(255)
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       Int
+  permissionId Int
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String         @db.VarChar(120)
+  email         String         @unique @db.VarChar(190)
+  passwordHash  String         @db.VarChar(255)
+  status        UserStatus     @default(ACTIVE)
+  avatarUrl     String?        @db.VarChar(500)
+  roleId        Int
+  role          Role           @relation(fields: [roleId], references: [id])
+  assignedLeads Lead[]         @relation("AssignedLeads")
+  activities    LeadActivity[]
+  auditLogs     AuditLog[]
+  lastLoginAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([roleId])
+}
+
+model SiteSetting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique @db.VarChar(120)
+  value     String   @db.Text
+  group     String   @default("general") @db.VarChar(60)
+  updatedAt DateTime @updatedAt
+
+  @@index([group])
+}
+
+model PageSection {
+  id         Int      @id @default(autoincrement())
+  pageSlug   String   @db.VarChar(80)
+  sectionKey String   @db.VarChar(80)
+  titleEn    String   @db.VarChar(255)
+  titleHi    String   @db.VarChar(255)
+  subtitleEn String?  @db.Text
+  subtitleHi String?  @db.Text
+  bodyEn     String?  @db.LongText
+  bodyHi     String?  @db.LongText
+  ctaLabelEn String?  @db.VarChar(120)
+  ctaLabelHi String?  @db.VarChar(120)
+  ctaHref    String?  @db.VarChar(255)
+  dataJson   Json?
+  isActive   Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  updatedAt  DateTime @updatedAt
+
+  @@unique([pageSlug, sectionKey])
+  @@index([pageSlug, sortOrder])
+}
+
+model TeamMember {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(120)
+  roleEn      String   @db.VarChar(120)
+  roleHi      String   @db.VarChar(120)
+  bioEn       String   @db.Text
+  bioHi       String   @db.Text
+  expertise   String   @db.VarChar(255)
+  avatarUrl   String?  @db.VarChar(500)
+  linkedinUrl String?  @db.VarChar(500)
+  githubUrl   String?  @db.VarChar(500)
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ServiceCategory {
+  id            Int       @id @default(autoincrement())
+  slug          String    @unique @db.VarChar(120)
+  nameEn        String    @db.VarChar(150)
+  nameHi        String    @db.VarChar(150)
+  descriptionEn String?   @db.Text
+  descriptionHi String?   @db.Text
+  icon          String    @default("Layers") @db.VarChar(60)
+  sortOrder     Int       @default(0)
+  services      Service[]
+}
+
+model Service {
+  id               Int             @id @default(autoincrement())
+  slug             String          @unique @db.VarChar(150)
+  categoryId       Int
+  category         ServiceCategory @relation(fields: [categoryId], references: [id])
+  titleEn          String          @db.VarChar(180)
+  titleHi          String          @db.VarChar(180)
+  summaryEn        String          @db.Text
+  summaryHi        String          @db.Text
+  descriptionEn    String          @db.LongText
+  descriptionHi    String          @db.LongText
+  icon             String          @default("Code2") @db.VarChar(60)
+  deliverablesJson Json?
+  processJson      Json?
+  startingPrice    String?         @db.VarChar(100)
+  timelineText     String?         @db.VarChar(100)
+  isFeatured       Boolean         @default(false)
+  isActive         Boolean         @default(true)
+  sortOrder        Int             @default(0)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([categoryId])
+  @@index([isActive, sortOrder])
+}
+
+model Product {
+  id              Int           @id @default(autoincrement())
+  slug            String        @unique @db.VarChar(150)
+  nameEn          String        @db.VarChar(180)
+  nameHi          String        @db.VarChar(180)
+  taglineEn       String        @db.VarChar(255)
+  taglineHi       String        @db.VarChar(255)
+  descriptionEn   String        @db.LongText
+  descriptionHi   String        @db.LongText
+  category        String        @db.VarChar(100)
+  statusLabel     String        @default("Interactive Demo Ready") @db.VarChar(80)
+  badgeText       String?       @db.VarChar(60)
+  icon            String        @default("Box") @db.VarChar(60)
+  heroImage       String?       @db.VarChar(500)
+  featuresJson    Json?
+  modulesJson     Json?
+  idealForJson    Json?
+  pricingSummary  String?       @db.VarChar(180)
+  demoPreviewJson Json?
+  isFeatured      Boolean       @default(false)
+  isActive        Boolean       @default(true)
+  sortOrder       Int           @default(0)
+  demoRequests    DemoRequest[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model Project {
+  id            Int      @id @default(autoincrement())
+  slug          String   @unique @db.VarChar(150)
+  titleEn       String   @db.VarChar(180)
+  titleHi       String   @db.VarChar(180)
+  category      String   @db.VarChar(100)
+  clientType    String   @db.VarChar(120)
+  summaryEn     String   @db.Text
+  summaryHi     String   @db.Text
+  challengeEn   String   @db.LongText
+  challengeHi   String   @db.LongText
+  solutionEn    String   @db.LongText
+  solutionHi    String   @db.LongText
+  outcomesJson  Json?
+  techStackJson Json?
+  thumbnailUrl  String?  @db.VarChar(500)
+  galleryJson   Json?
+  liveDemoUrl   String?  @db.VarChar(500)
+  isFeatured    Boolean  @default(false)
+  isCaseStudy   Boolean  @default(true)
+  isPublished   Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+}
+
+model PricingPlan {
+  id             Int      @id @default(autoincrement())
+  slug           String   @unique @db.VarChar(120)
+  nameEn         String   @db.VarChar(150)
+  nameHi         String   @db.VarChar(150)
+  subtitleEn     String   @db.VarChar(255)
+  subtitleHi     String   @db.VarChar(255)
+  category       String   @default("WEBSITE") @db.VarChar(60)
+  priceDisplayEn String   @db.VarChar(100)
+  priceDisplayHi String   @db.VarChar(100)
+  billingCycle   String   @db.VarChar(80)
+  featuresJson   Json?
+  ctaLabelEn     String   @default("Get Started") @db.VarChar(80)
+  ctaLabelHi     String   @default("शुरू करें") @db.VarChar(80)
+  isRecommended  Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Lead {
+  id             Int            @id @default(autoincrement())
+  name           String         @db.VarChar(120)
+  email          String?        @db.VarChar(190)
+  phone          String?        @db.VarChar(30)
+  company        String?        @db.VarChar(150)
+  service        String?        @db.VarChar(150)
+  budgetRange    String?        @db.VarChar(100)
+  message        String?        @db.Text
+  source         String         @default("WEBSITE") @db.VarChar(50)
+  status         LeadStatus     @default(NEW)
+  priority       LeadPriority   @default(MEDIUM)
+  estimatedValue Int?
+  assignedToId   Int?
+  assignedTo     User?          @relation("AssignedLeads", fields: [assignedToId], references: [id], onDelete: SetNull)
+  activities     LeadActivity[]
+  followUps      FollowUp[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([phone])
+  @@index([assignedToId])
+}
+
+model LeadActivity {
+  id        Int          @id @default(autoincrement())
+  leadId    Int
+  lead      Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId    Int?
+  user      User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type      ActivityType @default(NOTE)
+  content   String       @db.Text
+  createdAt DateTime     @default(now())
+
+  @@index([leadId, createdAt])
+}
+
+model FollowUp {
+  id          Int      @id @default(autoincrement())
+  leadId      Int
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  title       String   @db.VarChar(180)
+  dueDate     DateTime
+  isCompleted Boolean  @default(false)
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([leadId, dueDate])
+}
+
+model ContactInquiry {
+  id        Int           @id @default(autoincrement())
+  name      String        @db.VarChar(120)
+  email     String?       @db.VarChar(190)
+  phone     String?       @db.VarChar(30)
+  company   String?       @db.VarChar(150)
+  subject   String?       @db.VarChar(200)
+  service   String?       @db.VarChar(150)
+  message   String        @db.Text
+  status    InquiryStatus @default(UNREAD)
+  leadId    Int?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model DemoRequest {
+  id            Int        @id @default(autoincrement())
+  productId     Int?
+  product       Product?   @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name          String     @db.VarChar(120)
+  email         String?    @db.VarChar(190)
+  phone         String     @db.VarChar(30)
+  businessName  String?    @db.VarChar(150)
+  businessType  String?    @db.VarChar(120)
+  preferredDate String?    @db.VarChar(80)
+  notes         String?    @db.Text
+  status        DemoStatus @default(PENDING)
+  leadId        Int?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([productId, status])
+}
+
+model Meeting {
+  id            Int           @id @default(autoincrement())
+  name          String        @db.VarChar(120)
+  email         String?       @db.VarChar(190)
+  phone         String        @db.VarChar(30)
+  company       String?       @db.VarChar(150)
+  topic         String        @db.VarChar(200)
+  meetingType   String        @default("CONSULTATION") @db.VarChar(50)
+  scheduledDate String        @db.VarChar(40)
+  timeSlot      String        @db.VarChar(40)
+  notes         String?       @db.Text
+  status        BookingStatus @default(PENDING)
+  meetingLink   String?       @db.VarChar(500)
+  leadId        Int?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([status, scheduledDate])
+}
+
+model BusinessAudit {
+  id                  Int      @id @default(autoincrement())
+  businessName        String   @db.VarChar(150)
+  industry            String   @db.VarChar(100)
+  contactName         String   @db.VarChar(120)
+  email               String?  @db.VarChar(190)
+  phone               String?  @db.VarChar(30)
+  websiteUrl          String?  @db.VarChar(300)
+  teamSize            String?  @db.VarChar(60)
+  answersJson         Json
+  score               Int
+  recommendationsJson Json
+  leadId              Int?
+  createdAt           DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model InternshipProgram {
+  id                     Int                     @id @default(autoincrement())
+  slug                   String                  @unique @db.VarChar(150)
+  titleEn                String                  @db.VarChar(180)
+  titleHi                String                  @db.VarChar(180)
+  track                  String                  @db.VarChar(100)
+  duration               String                  @db.VarChar(80)
+  mode                   String                  @db.VarChar(80)
+  stipendInfo            String                  @db.VarChar(150)
+  descriptionEn          String                  @db.LongText
+  descriptionHi          String                  @db.LongText
+  skillsJson             Json?
+  evaluationCriteriaJson Json?
+  isOpen                 Boolean                 @default(true)
+  sortOrder              Int                     @default(0)
+  applications           InternshipApplication[]
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+}
+
+model InternshipApplication {
+  id              Int               @id @default(autoincrement())
+  programId       Int
+  program         InternshipProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  fullName        String            @db.VarChar(120)
+  email           String            @db.VarChar(190)
+  phone           String            @db.VarChar(30)
+  college         String            @db.VarChar(180)
+  degree          String            @db.VarChar(120)
+  graduationYear  String            @db.VarChar(20)
+  portfolioUrl    String?           @db.VarChar(500)
+  githubUrl       String?           @db.VarChar(500)
+  skills          String            @db.Text
+  statement       String            @db.Text
+  status          ApplicationStatus @default(APPLIED)
+  evaluationNotes String?           @db.Text
+  score           Int?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([programId, status])
+}
+
+model BlogCategory {
+  id     Int        @id @default(autoincrement())
+  slug   String     @unique @db.VarChar(120)
+  nameEn String     @db.VarChar(120)
+  nameHi String     @db.VarChar(120)
+  posts  BlogPost[]
+}
+
+model BlogPost {
+  id             Int          @id @default(autoincrement())
+  slug           String       @unique @db.VarChar(160)
+  categoryId     Int
+  category       BlogCategory @relation(fields: [categoryId], references: [id])
+  titleEn        String       @db.VarChar(220)
+  titleHi        String       @db.VarChar(220)
+  excerptEn      String       @db.Text
+  excerptHi      String       @db.Text
+  contentEn      String       @db.LongText
+  contentHi      String       @db.LongText
+  coverImage     String?      @db.VarChar(500)
+  authorName     String       @default("Orbitex Editorial") @db.VarChar(120)
+  readMinutes    Int          @default(5)
+  tagsJson       Json?
+  seoTitle       String?      @db.VarChar(220)
+  seoDescription String?      @db.VarChar(320)
+  isPublished    Boolean      @default(true)
+  publishedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([categoryId, isPublished])
+}
+
+model Testimonial {
+  id             Int      @id @default(autoincrement())
+  authorName     String   @db.VarChar(120)
+  roleOrCompany  String   @db.VarChar(150)
+  industry       String?  @db.VarChar(100)
+  quoteEn        String   @db.Text
+  quoteHi        String   @db.Text
+  rating         Int      @default(5)
+  projectContext String?  @db.VarChar(180)
+  isApproved     Boolean  @default(false)
+  isFeatured     Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model NewsletterSubscriber {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique @db.VarChar(190)
+  name      String?  @db.VarChar(120)
+  locale    String   @default("en") @db.VarChar(10)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model MediaAsset {
+  id           Int      @id @default(autoincrement())
+  fileName     String   @db.VarChar(255)
+  originalName String   @db.VarChar(255)
+  mimeType     String   @db.VarChar(100)
+  sizeBytes    Int
+  url          String   @db.VarChar(500)
+  altText      String?  @db.VarChar(255)
+  folder       String   @default("general") @db.VarChar(80)
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String   @db.VarChar(120)
+  entity    String   @db.VarChar(80)
+  entityId  String?  @db.VarChar(80)
+  details   String?  @db.Text
+  ipAddress String?  @db.VarChar(60)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}

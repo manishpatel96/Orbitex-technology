@@ -1,0 +1,426 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* ==========================================================================
+   DEFAULT THEME: CORPORATE NAVY & ORANGE (Clean White, Navy Blue & Orange)
+   ========================================================================== */
+:root,
+html[data-theme="corporate-navy"] {
+  --bg-page: #f4f7fc;
+  --bg-elevated: #ffffff;
+  --bg-surface: rgba(255, 255, 255, 0.94);
+  --bg-surface-solid: #ffffff;
+  --bg-contrast: #e9f0fe;
+  --bg-subtle: rgba(29, 78, 216, 0.06);
+  --bg-utility: #061539;
+  --border-subtle: rgba(6, 21, 57, 0.09);
+  --border-accent: rgba(29, 78, 216, 0.36);
+  --text-primary: #061539;
+  --text-secondary: #334155;
+  --text-muted: #5d6e87;
+  --accent-primary: #1d4ed8;
+  --accent-secondary: #ea580c;
+  --accent-tertiary: #0b2358;
+  --accent-cyan: #1d4ed8;
+  --accent-blue: #2563eb;
+  --accent-violet: #f97316;
+  --accent-rgb: 29, 78, 216;
+  --accent2-rgb: 249, 115, 22;
+  --btn-grad: linear-gradient(135deg, #07183b 0%, #1d4ed8 56%, #2563eb 100%);
+  --grad-text: linear-gradient(120deg, #061539 0%, #1d4ed8 54%, #f97316 100%);
+  --btn-shadow: 0 12px 28px -10px rgba(29, 78, 216, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --card-shadow: 0 18px 44px -22px rgba(6, 21, 57, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.96);
+  --hero-gradient: radial-gradient(circle at 14% 20%, rgba(29, 78, 216, 0.1), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(249, 115, 22, 0.09), transparent 40%),
+    radial-gradient(circle at 60% 85%, rgba(6, 21, 57, 0.06), transparent 45%);
+}
+
+/* ==========================================================================
+   THEME 2: NAVY COMMAND (Executive Dark Navy, Royal Blue & Orange)
+   ========================================================================== */
+html[data-theme="navy-command"] {
+  --bg-page: #040d21;
+  --bg-elevated: #081736;
+  --bg-surface: rgba(8, 23, 54, 0.84);
+  --bg-surface-solid: #0a1b40;
+  --bg-contrast: #06112b;
+  --bg-subtle: rgba(56, 189, 248, 0.09);
+  --bg-utility: #020817;
+  --border-subtle: rgba(148, 163, 184, 0.15);
+  --border-accent: rgba(56, 189, 248, 0.42);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #fb923c;
+  --accent-tertiary: #2563eb;
+  --accent-cyan: #38bdf8;
+  --accent-blue: #60a5fa;
+  --accent-violet: #fb923c;
+  --accent-rgb: 56, 189, 248;
+  --accent2-rgb: 251, 146, 60;
+  --btn-grad: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #f97316 100%);
+  --grad-text: linear-gradient(125deg, #f8fafc 0%, #38bdf8 48%, #fb923c 100%);
+  --btn-shadow: 0 12px 32px -10px rgba(37, 99, 235, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --card-shadow: 0 24px 60px -24px rgba(2, 6, 23, 0.92), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  --hero-gradient: radial-gradient(circle at 16% 22%, rgba(56, 189, 248, 0.16), transparent 44%),
+    radial-gradient(circle at 84% 18%, rgba(249, 115, 22, 0.16), transparent 42%);
+}
+
+/* ==========================================================================
+   THEME 3: PEARL SAPPHIRE (Clean Daylight Azure & Deep Teal)
+   ========================================================================== */
+html[data-theme="pearl-teal"] {
+  --bg-page: #f5f9fc;
+  --bg-elevated: #ffffff;
+  --bg-surface: rgba(255, 255, 255, 0.9);
+  --bg-surface-solid: #ffffff;
+  --bg-contrast: #e6f4f5;
+  --bg-subtle: rgba(15, 118, 110, 0.07);
+  --bg-utility: #08202c;
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-accent: rgba(15, 118, 110, 0.38);
+  --text-primary: #09131c;
+  --text-secondary: #334155;
+  --text-muted: #5d6e82;
+  --accent-primary: #0f766e;
+  --accent-secondary: #0369a1;
+  --accent-tertiary: #1d4ed8;
+  --accent-cyan: #0f766e;
+  --accent-blue: #0369a1;
+  --accent-violet: #1d4ed8;
+  --accent-rgb: 15, 118, 110;
+  --accent2-rgb: 3, 105, 161;
+  --btn-grad: linear-gradient(135deg, #0f766e 0%, #0284c7 54%, #1d4ed8 100%);
+  --grad-text: linear-gradient(125deg, #0f766e 0%, #0284c7 45%, #1d4ed8 100%);
+  --btn-shadow: 0 14px 30px -10px rgba(15, 118, 110, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  --card-shadow: 0 20px 48px -22px rgba(15, 23, 42, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
+  --hero-gradient: radial-gradient(circle at 15% 22%, rgba(15, 118, 110, 0.12), transparent 44%),
+    radial-gradient(circle at 82% 18%, rgba(2, 132, 199, 0.12), transparent 44%),
+    radial-gradient(circle at 60% 85%, rgba(29, 78, 216, 0.07), transparent 45%);
+}
+
+/* ==========================================================================
+   THEME 4: CARBON EMERALD (Sleek Dark Mint & Azure Matrix)
+   ========================================================================== */
+html[data-theme="carbon-emerald"] {
+  --bg-page: #040b11;
+  --bg-elevated: #091521;
+  --bg-surface: rgba(9, 21, 33, 0.78);
+  --bg-surface-solid: #0b1927;
+  --bg-contrast: #06101a;
+  --bg-subtle: rgba(16, 185, 129, 0.09);
+  --bg-utility: #02070b;
+  --border-subtle: rgba(148, 163, 184, 0.15);
+  --border-accent: rgba(16, 185, 129, 0.48);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-primary: #10b981;
+  --accent-secondary: #06b6d4;
+  --accent-tertiary: #3b82f6;
+  --accent-cyan: #2dd4bf;
+  --accent-blue: #38bdf8;
+  --accent-violet: #10b981;
+  --accent-rgb: 16, 185, 129;
+  --accent2-rgb: 6, 182, 212;
+  --btn-grad: linear-gradient(135deg, #059669 0%, #0d9488 48%, #0284c7 100%);
+  --grad-text: linear-gradient(125deg, #34d399 0%, #2dd4bf 45%, #38bdf8 100%);
+  --btn-shadow: 0 14px 34px -10px rgba(16, 185, 129, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --card-shadow: 0 24px 60px -24px rgba(2, 6, 23, 0.9), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  --hero-gradient: radial-gradient(circle at 18% 24%, rgba(16, 185, 129, 0.18), transparent 44%),
+    radial-gradient(circle at 82% 20%, rgba(14, 165, 233, 0.18), transparent 44%);
+}
+
+/* ==========================================================================
+   THEME 5: OBSIDIAN GOLD (Executive Amber & Graphite Suite)
+   ========================================================================== */
+html[data-theme="obsidian-gold"] {
+  --bg-page: #09090d;
+  --bg-elevated: #12131a;
+  --bg-surface: rgba(18, 19, 26, 0.82);
+  --bg-surface-solid: #161821;
+  --bg-contrast: #0f1016;
+  --bg-subtle: rgba(245, 158, 11, 0.09);
+  --bg-utility: #050507;
+  --border-subtle: rgba(245, 158, 11, 0.16);
+  --border-accent: rgba(251, 191, 36, 0.48);
+  --text-primary: #fafaf9;
+  --text-secondary: #d6d3d1;
+  --text-muted: #a8a29e;
+  --accent-primary: #f59e0b;
+  --accent-secondary: #fb923c;
+  --accent-tertiary: #eab308;
+  --accent-cyan: #fbbf24;
+  --accent-blue: #f59e0b;
+  --accent-violet: #ea580c;
+  --accent-rgb: 245, 158, 11;
+  --accent2-rgb: 234, 88, 12;
+  --btn-grad: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #ea580c 100%);
+  --grad-text: linear-gradient(125deg, #fde68a 0%, #f59e0b 48%, #fb923c 100%);
+  --btn-shadow: 0 14px 32px -10px rgba(245, 158, 11, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  --card-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.92), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  --hero-gradient: radial-gradient(circle at 18% 24%, rgba(245, 158, 11, 0.16), transparent 44%),
+    radial-gradient(circle at 80% 18%, rgba(234, 88, 12, 0.16), transparent 44%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+select option {
+  background-color: var(--bg-surface-solid);
+  color: var(--text-primary);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.35s ease, color 0.35s ease;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+button, a {
+  cursor: pointer;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-rgb), 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-rgb), 0.65);
+}
+
+.orbitex-glass {
+  background: var(--bg-surface);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+}
+
+.orbitex-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.orbitex-card:hover {
+  border-color: var(--border-accent);
+}
+
+.orbitex-light-band {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5fe 100%);
+  color: #0a1935;
+  border-block: 1px solid rgba(10, 31, 68, 0.06);
+}
+
+.orbitex-light-band .light-card {
+  background: #ffffff;
+  border: 1px solid rgba(10, 31, 68, 0.08);
+  box-shadow: 0 18px 44px -20px rgba(10, 25, 53, 0.12);
+  color: #0a1935;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+}
+
+.orbitex-light-band .light-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(29, 78, 216, 0.38);
+  box-shadow: 0 26px 56px -18px rgba(29, 78, 216, 0.18);
+}
+
+.orbitex-grid-bg {
+  background-image:
+    var(--hero-gradient),
+    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 52px 52px, 52px 52px;
+}
+
+.gradient-text {
+  background: var(--grad-text);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShimmer 6s ease infinite;
+}
+
+@keyframes textShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 24s linear infinite;
+}
+
+.animate-spin-reverse {
+  animation: spinSlow 34s linear infinite reverse;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+@keyframes auroraDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+  50% { transform: translate(24px, -18px) scale(1.08); opacity: 0.95; }
+}
+
+.animate-aurora {
+  animation: auroraDrift 11s ease-in-out infinite;
+}
+
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: var(--btn-grad);
+  color: #ffffff;
+  box-shadow: var(--btn-shadow);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, filter 0.24s ease;
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+  transform: translateX(-100%);
+  transition: transform 0.65s ease;
+}
+
+.btn-primary:hover::after {
+  transform: translateX(100%);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 20px 42px -12px rgba(var(--accent-rgb), 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-secondary {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  backdrop-filter: blur(12px);
+  transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-accent);
+  background: var(--bg-subtle);
+  box-shadow: 0 8px 24px -10px rgba(var(--accent-rgb), 0.22);
+}
+
+.orbitex-input {
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.orbitex-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+}
+
+/* Reusable Theme-Adaptive Corporate Helpers */
+.orbitex-cta-band {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--accent-rgb), 0.08) 0%,
+    rgba(var(--accent2-rgb), 0.08) 100%
+  );
+  border: 1px solid var(--border-accent);
+  box-shadow: var(--card-shadow);
+}
+
+.orbitex-accent-panel {
+  background: linear-gradient(
+    155deg,
+    rgba(var(--accent-rgb), 0.09) 0%,
+    rgba(var(--accent2-rgb), 0.07) 100%
+  );
+  border: 1px solid var(--border-accent);
+}
+
+.orbitex-pill-accent {
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent-primary);
+  border: 1px solid rgba(var(--accent-rgb), 0.26);
+}
+
+.orbitex-pill-warm {
+  background: rgba(var(--accent2-rgb), 0.1);
+  color: var(--accent-secondary);
+  border: 1px solid rgba(var(--accent2-rgb), 0.28);
+}
+
+.orbitex-text-accent {
+  color: var(--accent-primary);
+}
+
+.orbitex-text-warm {
+  color: var(--accent-secondary);
+}
