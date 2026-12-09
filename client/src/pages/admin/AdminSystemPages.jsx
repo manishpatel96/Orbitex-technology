@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Upload, Trash2, Copy, Check, Plus, Shield, KeyRound, Download } from "lucide-react";
-import api from "../../lib/api";
+import api, { resolveUploadUrl } from "../../lib/api";
 import { useApp } from "../../context/AppContext";
 import { useToast } from "../../context/ToastContext";
 
@@ -96,7 +96,7 @@ export function AdminMediaPage() {
           {assets.map((a) => (
             <div key={a.id} className="p-3 rounded-2xl orbitex-card space-y-2">
               <div className="h-32 rounded-xl overflow-hidden bg-[var(--bg-page)] flex items-center justify-center">
-                <img src={a.url} alt={a.altText || a.originalName} className="w-full h-full object-cover" />
+                <img src={resolveUploadUrl(a.url)} alt={a.altText || a.originalName} className="w-full h-full object-cover" />
               </div>
               <div className="text-xs truncate font-medium">{a.originalName}</div>
               <div className="flex items-center justify-between">

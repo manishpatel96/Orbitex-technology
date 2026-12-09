@@ -3,31 +3,35 @@ import prisma from "../config/database.js";
 
 export const AUTH_COOKIE_NAME = "orbitex_token";
 
-function getAuthCookieOptions() {
-  const isProd = process.env.NODE_ENV === "production";
+function getAuthCookieOptions(req) {
+  const forwardedProto = String(req?.headers?.["x-forwarded-proto"] || "").toLowerCase();
+  const isHttps =
+    Boolean(req?.secure) ||
+    forwardedProto.includes("https") ||
+    process.env.NODE_ENV === "production";
   return {
     httpOnly: true,
-    sameSite: isProd ? "none" : "lax",
-    secure: isProd,
+    sameSite: isHttps ? "none" : "lax",
+    secure: isHttps,
     path: "/"
   };
 }
 
-export function signAuthCookie(res, payload) {
+export function signAuthCookie(res, payload, req = res?.req) {
   const token = jwt.sign(payload, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || "8h"
   });
 
   res.cookie(AUTH_COOKIE_NAME, token, {
-    ...getAuthCookieOptions(),
+    ...getAuthCookieOptions(req),
     maxAge: 8 * 60 * 60 * 1000
   });
 
   return token;
 }
 
-export function clearAuthCookie(res) {
-  res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions());
+export function clearAuthCookie(res, req = res?.req) {
+  res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions(req));
 }
 
 export async function requireAuth(req, res, next) {
@@ -55,7 +59,7 @@ export async function requireAuth(req, res, next) {
     });
 
     if (!user || user.status !== "ACTIVE") {
-      clearAuthCookie(res);
+      clearAuthCookie(res, req);
       return res.status(401).json({
         success: false,
         message: "Account is inactive or unavailable"

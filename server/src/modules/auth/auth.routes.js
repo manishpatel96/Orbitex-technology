@@ -80,10 +80,14 @@ router.post(
       data: { lastLoginAt: new Date() }
     });
 
-    signAuthCookie(res, {
-      userId: user.id,
-      role: user.role.name
-    });
+    signAuthCookie(
+      res,
+      {
+        userId: user.id,
+        role: user.role.name
+      },
+      req
+    );
 
     await logAudit({
       userId: user.id,
@@ -112,7 +116,7 @@ router.post(
 router.post(
   "/logout",
   asyncHandler(async (req, res) => {
-    clearAuthCookie(res);
+    clearAuthCookie(res, req);
     res.json({
       success: true,
       message: "Signed out successfully"

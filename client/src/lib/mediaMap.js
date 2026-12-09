@@ -1,3 +1,5 @@
+import { resolveUploadUrl } from "./api";
+
 const SERVICE_IMAGES = {
   "website-development": "/images/service-web.jpg",
   "custom-software-saas": "/images/product-restaurantos.jpg",
@@ -27,17 +29,17 @@ const BLOG_IMAGES = {
 };
 
 export function getServiceImage(srv) {
-  return srv?.imageUrl || SERVICE_IMAGES[srv?.slug] || "/images/service-web.jpg";
+  return resolveUploadUrl(srv?.imageUrl || SERVICE_IMAGES[srv?.slug] || "/images/service-web.jpg");
 }
 
 export function getProductImage(prod) {
-  return prod?.heroImage || PRODUCT_IMAGES[prod?.slug] || "/images/service-growth.jpg";
+  return resolveUploadUrl(prod?.heroImage || PRODUCT_IMAGES[prod?.slug] || "/images/service-growth.jpg");
 }
 
 export function getProjectImage(proj) {
-  return proj?.thumbnailUrl || PROJECT_IMAGES[proj?.slug] || "/images/service-web.jpg";
+  return resolveUploadUrl(proj?.thumbnailUrl || PROJECT_IMAGES[proj?.slug] || "/images/service-web.jpg");
 }
 
 export function getBlogImage(post) {
-  return post?.coverImage || BLOG_IMAGES[post?.slug] || "/images/about-team-workspace.jpg";
+  return resolveUploadUrl(post?.coverImage || BLOG_IMAGES[post?.slug] || "/images/about-team-workspace.jpg");
 }
