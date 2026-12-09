@@ -1,0 +1,12 @@
+{
+  "name": "orbitex-technology-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orbitex Technologies full-stack web platform and Admin CRM",
+  "scripts": {
+    "postinstall": "npm --prefix server install",
+    "build": "npm --prefix server install && npm --prefix server run build",
+    "start": "npm --prefix server start",
+    "client:build": "npm --prefix client install && npm --prefix client run build"
+  }
+}
