@@ -3,29 +3,31 @@ import prisma from "../config/database.js";
 
 export const AUTH_COOKIE_NAME = "orbitex_token";
 
+function getAuthCookieOptions() {
+  const isProd = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
+    path: "/"
+  };
+}
+
 export function signAuthCookie(res, payload) {
   const token = jwt.sign(payload, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || "8h"
   });
 
   res.cookie(AUTH_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 8 * 60 * 60 * 1000,
-    path: "/"
+    ...getAuthCookieOptions(),
+    maxAge: 8 * 60 * 60 * 1000
   });
 
   return token;
 }
 
 export function clearAuthCookie(res) {
-  res.clearCookie(AUTH_COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/"
-  });
+  res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions());
 }
 
 export async function requireAuth(req, res, next) {

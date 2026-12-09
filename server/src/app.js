@@ -17,6 +17,7 @@ import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 
 app.use((req, res, next) => {
   const requestId = req.headers["x-request-id"] || crypto.randomUUID();
@@ -31,15 +32,24 @@ app.use(
   })
 );
 
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5175,http://localhost:5173")
+const DEFAULT_ALLOWED_ORIGINS = [
+  "http://localhost:5175",
+  "http://localhost:5173",
+  "https://orbitex-technology.vercel.app"
+];
+
+const envOrigins = (process.env.CLIENT_URL || "")
   .split(",")
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ""))
   .filter(Boolean);
+
+const allowedOrigins = Array.from(new Set([...DEFAULT_ALLOWED_ORIGINS, ...envOrigins]));
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      const normalizedOrigin = origin ? origin.replace(/\/+$/, "") : "";
+      if (!origin || allowedOrigins.includes(normalizedOrigin)) {
         return callback(null, true);
       }
       return callback(new Error("CORS policy: origin not allowed"));
