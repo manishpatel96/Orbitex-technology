@@ -329,7 +329,7 @@ export function ProductsHeroDeck({
                 {/* Live Telemetry & Module Chips */}
                 <div className="p-4 sm:p-5 space-y-3.5 bg-[#061539]">
                   {metrics.length > 0 && (
-                    <div className="grid grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2.5">
                       {metrics.map((m, idx) => (
                         <div
                           key={idx}

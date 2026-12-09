@@ -79,14 +79,14 @@ export function DemoRequestModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={closeDemoModal}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 py-6 bg-black/70 backdrop-blur-sm overflow-y-auto"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl rounded-2xl orbitex-card shadow-2xl overflow-hidden my-8"
+            className="w-full max-w-3xl max-h-[92dvh] overflow-y-auto rounded-2xl orbitex-card shadow-2xl my-auto"
           >
             <div className="px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between orbitex-accent-panel">
               <div className="flex items-center gap-2.5">

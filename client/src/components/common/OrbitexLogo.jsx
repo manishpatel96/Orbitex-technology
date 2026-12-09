@@ -1,10 +1,10 @@
 export function OrbitexLogo({ compact = false }) {
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
+    <div className="inline-flex items-center gap-2 sm:gap-2.5 select-none">
       <div
-        className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-[#07183b] border border-blue-500/25 shadow-md transition-transform duration-300 group-hover:scale-105"
+        className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#07183b] border border-blue-500/25 shadow-md transition-transform duration-300 group-hover:scale-105 shrink-0"
       >
-        <svg viewBox="0 0 36 36" className="w-6 h-6" fill="none">
+        <svg viewBox="0 0 36 36" className="w-5 h-5 sm:w-6 sm:h-6" fill="none">
           {/* Split Corporate Blue + Orange Orbital Ring Emblem */}
           <path
             d="M18 6C11.3726 6 6 11.3726 6 18C6 24.6274 11.3726 30 18 30"
@@ -22,12 +22,12 @@ export function OrbitexLogo({ compact = false }) {
         </svg>
       </div>
       <div className="leading-none">
-        <span className="font-display text-base font-extrabold tracking-wider block text-[var(--text-primary)]">
+        <span className="font-display text-sm sm:text-base font-extrabold tracking-wider block text-[var(--text-primary)]">
           ORBITEX
         </span>
         {!compact && (
           <span
-            className="text-[10px] font-bold tracking-[0.22em] uppercase"
+            className="text-[9px] sm:text-[10px] font-bold tracking-[0.16em] sm:tracking-[0.22em] uppercase"
             style={{ color: "var(--accent-primary)" }}
           >
             Technologies

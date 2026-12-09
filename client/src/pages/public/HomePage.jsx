@@ -329,7 +329,7 @@ export function HomePage() {
                 </div>
 
                 {/* Interactive Segmented Stage Bar */}
-                <div className="p-3 bg-[var(--bg-elevated)] border-t border-[var(--border-subtle)] grid grid-cols-3 gap-2">
+                <div className="p-3 bg-[var(--bg-elevated)] border-t border-[var(--border-subtle)] grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
                   {heroStages.map((stage, idx) => {
                     const active = heroStageIdx === idx;
                     const Icon = stage.icon;

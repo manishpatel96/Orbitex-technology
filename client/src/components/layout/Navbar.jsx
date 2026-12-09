@@ -167,12 +167,12 @@ export function Navbar() {
 
         {/* Main Navigation Bar */}
         <div className="border-b border-[var(--border-subtle)] orbitex-glass relative">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-[68px] flex items-center justify-between gap-2 sm:gap-3">
             <Link to="/" className="shrink-0 group" aria-label="Orbitex Technologies Home">
               <OrbitexLogo />
             </Link>
 
-            <nav className="hidden lg:flex items-center gap-1 px-2 py-1 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
+            <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-1 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
               {/* Company Dropdown */}
               <div className="relative" onMouseEnter={() => openMenu("company")}>
                 <button
@@ -314,12 +314,13 @@ export function Navbar() {
             </nav>
 
             {/* Right Controls */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={openCommandPalette}
                 title="Quick Search (Ctrl+K)"
-                className="inline-flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium btn-secondary"
+                aria-label="Quick Search"
+                className="hidden min-[380px]:inline-flex items-center gap-2 p-2 sm:px-2.5 sm:py-2 rounded-xl text-xs font-medium btn-secondary"
               >
                 <Search className="w-3.5 h-3.5" style={{ color: "var(--accent-primary)" }} />
                 <kbd className="hidden xl:inline px-1.5 py-0.5 rounded bg-[var(--bg-page)] border border-[var(--border-subtle)] text-[10px] font-mono text-[var(--text-muted)]">
@@ -330,11 +331,12 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => changeLang(lang === "en" ? "hi" : "en")}
-                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold btn-secondary whitespace-nowrap"
+                className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-semibold btn-secondary whitespace-nowrap"
                 title="Switch Language (English / Hindi)"
               >
-                <Globe2 className="w-3.5 h-3.5" style={{ color: "var(--accent-primary)" }} />
-                <span>{lang === "en" ? "EN | हिं" : "हिं | EN"}</span>
+                <Globe2 className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--accent-primary)" }} />
+                <span className="hidden min-[400px]:inline">{lang === "en" ? "EN | हिं" : "हिं | EN"}</span>
+                <span className="min-[400px]:hidden">{lang === "en" ? "EN" : "हिं"}</span>
               </button>
 
               {/* Multi-Theme Studio Switcher */}
@@ -344,7 +346,7 @@ export function Navbar() {
                   onClick={() => toggleMenu("theme")}
                   aria-label="Change color theme"
                   title="Switch Website Theme"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold btn-secondary whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-2 rounded-xl text-xs font-semibold btn-secondary whitespace-nowrap"
                 >
                   <span className={`w-3 h-3 rounded-full bg-gradient-to-br ${currentPresetObj.dot}`} />
                   <Palette className="w-3.5 h-3.5 hidden sm:inline" style={{ color: "var(--accent-primary)" }} />
@@ -359,7 +361,7 @@ export function Navbar() {
                       exit={{ opacity: 0, y: 8, scale: 0.97 }}
                       transition={{ duration: 0.15 }}
                       onMouseEnter={() => openMenu("theme")}
-                      className="absolute right-0 mt-3 w-56 rounded-2xl bg-[var(--bg-elevated)] p-2 shadow-2xl border border-[var(--border-subtle)] z-50 space-y-1"
+                      className="absolute right-0 mt-3 w-56 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-[var(--bg-elevated)] p-2 shadow-2xl border border-[var(--border-subtle)] z-50 space-y-1"
                     >
                       <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-widest text-[var(--text-muted)]">
                         Enterprise Theme Studio
@@ -878,15 +880,33 @@ export function Navbar() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setMobileOpen(false)}
-                className="lg:hidden fixed inset-0 top-[68px] z-30 bg-black/50 backdrop-blur-xs"
+                className="lg:hidden fixed inset-0 top-16 sm:top-[68px] z-30 bg-black/50 backdrop-blur-xs"
               />
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="lg:hidden relative z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-y-auto max-h-[82vh]"
+                className="lg:hidden relative z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-y-auto max-h-[calc(100dvh-64px)] pb-[calc(1rem+env(safe-area-inset-bottom))]"
               >
                 <div className="px-4 py-4 space-y-3">
+                  {/* Mobile Quick Search Bar */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      openCommandPalette();
+                    }}
+                    className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)] text-xs text-[var(--text-muted)]"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Search className="w-3.5 h-3.5 orbitex-text-accent" />
+                      <span>{isHi ? "सेवाएँ, सॉफ्टवेयर या पेज खोजें..." : "Search services, products, solutions..."}</span>
+                    </span>
+                    <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[10px] font-mono">
+                      Ctrl+K
+                    </kbd>
+                  </button>
+
                   <div className="grid grid-cols-2 gap-1.5">
                     <NavLink to="/services" className="px-3 py-2.5 rounded-xl text-sm font-semibold bg-[var(--bg-subtle)] text-[var(--accent-primary)]">
                       {t("nav.services")}
@@ -912,6 +932,12 @@ export function Navbar() {
                     <NavLink to="/blog" className="px-3 py-2.5 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]">
                       {t("nav.blog")}
                     </NavLink>
+                    <NavLink to="/team" className="px-3 py-2.5 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]">
+                      {isHi ? "हमारी टीम" : "Our Team"}
+                    </NavLink>
+                    <NavLink to="/contact" className="px-3 py-2.5 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]">
+                      {t("nav.contact")}
+                    </NavLink>
                   </div>
 
                   {/* Mobile Expandables */}
@@ -919,18 +945,18 @@ export function Navbar() {
                     <button
                       type="button"
                       onClick={() => setMobileSection((s) => (s === "services" ? null : "services"))}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[var(--bg-subtle)] text-xs font-semibold"
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[var(--bg-subtle)] text-xs font-semibold"
                     >
                       <span>{isHi ? "सभी तकनीकी सेवाएँ (22+)" : "Explore Capabilities (22+)"}</span>
                       <ChevronDown className={`w-4 h-4 transition-transform ${mobileSection === "services" ? "rotate-180" : ""}`} />
                     </button>
                     {mobileSection === "services" && (
-                      <div className="grid grid-cols-2 gap-1.5 pl-1">
+                      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-1.5 pl-1">
                         {SERVICE_MEGA_COLUMNS.flatMap((c) => c.items).map((item) => (
                           <Link
                             key={item.id}
                             to={item.to}
-                            className="px-2.5 py-1.5 rounded-lg text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] truncate"
+                            className="px-2.5 py-2 rounded-lg text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] truncate"
                           >
                             {isHi ? item.labelHi : item.labelEn}
                           </Link>
@@ -941,18 +967,18 @@ export function Navbar() {
                     <button
                       type="button"
                       onClick={() => setMobileSection((s) => (s === "industries" ? null : "industries"))}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[var(--bg-subtle)] text-xs font-semibold"
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[var(--bg-subtle)] text-xs font-semibold"
                     >
                       <span>{isHi ? "12 प्रमुख उद्योग" : "12 Industries We Serve"}</span>
                       <ChevronDown className={`w-4 h-4 transition-transform ${mobileSection === "industries" ? "rotate-180" : ""}`} />
                     </button>
                     {mobileSection === "industries" && (
-                      <div className="grid grid-cols-2 gap-1.5 pl-1">
+                      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-1.5 pl-1">
                         {INDUSTRIES_MEGA_GRID.map((ind) => (
                           <Link
                             key={ind.id}
                             to={`/solutions/${ind.id}`}
-                            className="px-2.5 py-1.5 rounded-lg text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] truncate"
+                            className="px-2.5 py-2 rounded-lg text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] truncate"
                           >
                             {isHi ? ind.labelHi : ind.labelEn}
                           </Link>

@@ -132,7 +132,7 @@ export function AdminLayout() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-68 border-r border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-[min(17.5rem,85vw)] lg:w-68 border-r border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

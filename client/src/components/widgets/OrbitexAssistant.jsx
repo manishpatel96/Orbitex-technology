@@ -364,9 +364,9 @@ export function OrbitexAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.94 }}
             transition={{ type: "spring", stiffness: 320, damping: 26 }}
-            className="fixed bottom-[86px] right-4 sm:right-5 z-50 w-[calc(100vw-2rem)] sm:w-[408px] rounded-[26px] p-[1.5px] bg-gradient-to-br from-blue-500/60 via-sky-300/45 to-orange-400/55 shadow-[0_24px_70px_rgba(7,24,59,0.28)]"
+            className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:bottom-[86px] right-3 sm:right-5 z-50 w-[calc(100vw-1.5rem)] sm:w-[408px] rounded-[26px] p-[1.5px] bg-gradient-to-br from-blue-500/60 via-sky-300/45 to-orange-400/55 shadow-[0_24px_70px_rgba(7,24,59,0.28)]"
           >
-            <div className="rounded-[24.5px] overflow-hidden bg-white flex flex-col max-h-[82vh]">
+            <div className="rounded-[24.5px] overflow-hidden bg-white flex flex-col max-h-[min(76dvh,640px)]">
               {/* Deep Navy Corporate Header with Energetic Orange Corner Swoop */}
               <div className="relative overflow-hidden bg-gradient-to-r from-[#061539] via-[#0b2358] to-[#12367c] px-4 py-3 text-white flex items-center justify-between">
                 {/* Ambient blue sheen top edge */}
@@ -480,7 +480,7 @@ export function OrbitexAssistant() {
                   </div>
 
                   {/* Full 3D Waving Mascot Standing Beside Bubble */}
-                  <div className="w-[106px] h-[106px] -mt-2 -mr-1 shrink-0 flex items-end justify-center">
+                  <div className="hidden min-[380px]:flex w-[88px] sm:w-[106px] h-[94px] sm:h-[106px] -mt-2 -mr-1 shrink-0 items-end justify-center">
                     <OrbitexRobotMascot
                       variant="full"
                       size="md"
@@ -659,7 +659,7 @@ export function OrbitexAssistant() {
                 )}
 
                 {/* 2-Column Clean Quick Action Pills */}
-                <div className="relative z-10 grid grid-cols-2 gap-2 pt-1">
+                <div className="relative z-10 grid grid-cols-1 min-[400px]:grid-cols-2 gap-2 pt-1">
                   {actions.map((item) => {
                     const Icon = item.icon;
                     return (
@@ -741,7 +741,7 @@ export function OrbitexAssistant() {
         transition={{ duration: 3.1, repeat: Infinity, ease: "easeInOut" }}
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.97 }}
-        className="group fixed bottom-5 right-4 sm:right-5 z-40 rounded-full p-[2px] bg-gradient-to-r from-cyan-400 via-blue-500 to-orange-500 shadow-[0_14px_36px_rgba(7,24,59,0.34)]"
+        className="group fixed bottom-[calc(0.875rem+env(safe-area-inset-bottom))] sm:bottom-5 right-3 sm:right-5 z-40 rounded-full p-[2px] bg-gradient-to-r from-cyan-400 via-blue-500 to-orange-500 shadow-[0_14px_36px_rgba(7,24,59,0.34)]"
       >
         {/* Subtle pulsing ambient ring */}
         {!open && (
@@ -752,7 +752,7 @@ export function OrbitexAssistant() {
           />
         )}
 
-        <div className="flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#061539] via-[#0b2358] to-[#0f2e6e] px-3 py-1.5 pr-3.5 text-white">
+        <div className="flex items-center gap-2 sm:gap-2.5 rounded-full bg-gradient-to-r from-[#061539] via-[#0b2358] to-[#0f2e6e] px-2.5 sm:px-3 py-1.5 pr-3 sm:pr-3.5 text-white">
           <div className="w-9 h-9 rounded-full bg-[#09204f] border border-sky-400/35 flex items-center justify-center shrink-0">
             <OrbitexRobotMascot variant="head" size="xs" thinking={isTyping} />
           </div>

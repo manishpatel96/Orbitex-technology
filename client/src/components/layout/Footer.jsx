@@ -64,7 +64,7 @@ export function Footer() {
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-24 sm:pb-20 relative z-10">
         {/* Executive Newsletter + Quick Dispatch Card */}
         <div className="rounded-3xl p-6 sm:p-8 orbitex-cta-band mb-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative overflow-hidden">
           <div className="max-w-xl space-y-1.5">
@@ -79,7 +79,7 @@ export function Footer() {
               {t("footer.newsletterSub")}
             </p>
           </div>
-          <form onSubmit={handleSubscribe} className="w-full lg:w-auto lg:min-w-[410px]">
+          <form onSubmit={handleSubscribe} className="w-full lg:w-[410px] shrink-0">
             <div className="flex flex-col sm:flex-row gap-2.5">
               <input
                 type="email"

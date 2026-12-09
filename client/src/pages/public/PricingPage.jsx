@@ -201,8 +201,8 @@ export function PricingPage() {
         </div>
 
         {/* Enterprise Plan Comparison Matrix */}
-        <Reveal className="rounded-3xl orbitex-glass p-6 sm:p-8 border border-[var(--border-subtle)] overflow-x-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+        <Reveal className="rounded-3xl orbitex-glass p-5 sm:p-8 border border-[var(--border-subtle)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 sm:mb-6">
             <div>
               <span className="text-[11px] font-mono uppercase tracking-widest orbitex-text-accent">
                 {isHi ? "फ़ीचर तुलना" : "Side-by-Side Feature Blueprint"}
@@ -216,40 +216,46 @@ export function PricingPage() {
             </a>
           </div>
 
-          <table className="w-full text-left text-xs sm:text-sm min-w-[640px]">
-            <thead className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
-              <tr>
-                <th className="py-3 pr-4">Capability</th>
-                <th className="py-3 px-4 text-center">Business Launch</th>
-                <th className="py-3 px-4 text-center orbitex-text-accent bg-[var(--bg-subtle)] rounded-t-xl font-bold">
-                  Growth Platform ★
-                </th>
-                <th className="py-3 px-4 text-center">Industry SaaS</th>
-                <th className="py-3 pl-4 text-center">Custom Enterprise</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
-              {COMPARISON_ROWS.map((row, idx) => (
-                <tr key={idx} className="hover:bg-[var(--bg-subtle)]/50 transition-colors">
-                  <td className="py-3.5 pr-4 font-medium">
-                    {isHi ? row.labelHi : row.labelEn}
-                  </td>
-                  {row.values.map((v, colIdx) => (
-                    <td
-                      key={colIdx}
-                      className={`py-3.5 px-4 text-center ${colIdx === 1 ? "bg-[var(--bg-subtle)]/40" : ""}`}
-                    >
-                      {v ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mx-auto" />
-                      ) : (
-                        <Minus className="w-4 h-4 text-[var(--text-muted)] mx-auto opacity-50" />
-                      )}
-                    </td>
-                  ))}
+          <p className="sm:hidden text-[11px] font-mono text-[var(--text-muted)] mb-2">
+            {isHi ? "← सभी प्लान देखने के लिए बाएँ/दाएँ स्वाइप करें →" : "← Swipe horizontally to compare all plans →"}
+          </p>
+
+          <div className="overflow-x-auto -mx-1 px-1 pb-1">
+            <table className="w-full text-left text-xs sm:text-sm min-w-[600px]">
+              <thead className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
+                <tr>
+                  <th className="py-3 pr-4">Capability</th>
+                  <th className="py-3 px-4 text-center">Business Launch</th>
+                  <th className="py-3 px-4 text-center orbitex-text-accent bg-[var(--bg-subtle)] rounded-t-xl font-bold">
+                    Growth Platform ★
+                  </th>
+                  <th className="py-3 px-4 text-center">Industry SaaS</th>
+                  <th className="py-3 pl-4 text-center">Custom Enterprise</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {COMPARISON_ROWS.map((row, idx) => (
+                  <tr key={idx} className="hover:bg-[var(--bg-subtle)]/50 transition-colors">
+                    <td className="py-3.5 pr-4 font-medium">
+                      {isHi ? row.labelHi : row.labelEn}
+                    </td>
+                    {row.values.map((v, colIdx) => (
+                      <td
+                        key={colIdx}
+                        className={`py-3.5 px-4 text-center ${colIdx === 1 ? "bg-[var(--bg-subtle)]/40" : ""}`}
+                      >
+                        {v ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mx-auto" />
+                        ) : (
+                          <Minus className="w-4 h-4 text-[var(--text-muted)] mx-auto opacity-50" />
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Reveal>
       </div>
 

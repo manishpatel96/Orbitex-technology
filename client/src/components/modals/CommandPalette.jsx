@@ -177,7 +177,7 @@ export function CommandPalette({ open, onClose }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[85] bg-slate-950/75 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-24 px-4"
+          className="fixed inset-0 z-[85] bg-slate-950/75 backdrop-blur-sm flex items-start justify-center pt-10 sm:pt-24 px-3 sm:px-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: -12 }}
@@ -214,7 +214,7 @@ export function CommandPalette({ open, onClose }) {
               </button>
             </div>
 
-            <div className="max-h-96 overflow-y-auto p-2 space-y-1">
+            <div className="max-h-[min(65dvh,24rem)] overflow-y-auto p-2 space-y-1">
               {filtered.length === 0 ? (
                 <div className="py-10 text-center text-xs text-[var(--text-muted)]">
                   No matching platform capabilities found for "{query}".

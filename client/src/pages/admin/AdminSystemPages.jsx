@@ -176,7 +176,7 @@ export function AdminUsersPage() {
         <p className="text-xs text-[var(--text-secondary)]">Role-based permissions across Super Admin, Admin, Sales Manager, and Content Manager.</p>
       </div>
 
-      <form onSubmit={createUser} className="p-5 rounded-2xl orbitex-card grid sm:grid-cols-5 gap-3 items-end">
+      <form onSubmit={createUser} className="p-5 rounded-2xl orbitex-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
         <input required placeholder="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="px-3 py-2 rounded-xl orbitex-input text-xs" />
         <input required type="email" placeholder="Work Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="px-3 py-2 rounded-xl orbitex-input text-xs" />
         <input required type="password" minLength={8} placeholder="Password (min 8)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="px-3 py-2 rounded-xl orbitex-input text-xs" />

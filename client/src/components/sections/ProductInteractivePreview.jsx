@@ -329,7 +329,7 @@ export function ProductInteractivePreview({ product, autoPulseDefault = false, s
 
         {/* Simulated Live Metrics Grid */}
         {metrics.length > 0 && (
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2.5 sm:gap-3">
             {metrics.map((m, idx) => {
               const highlighted = (activeModuleIdx + idx) % metrics.length === 0;
               return (

@@ -22,7 +22,7 @@ export function WhatsAppFloat() {
       transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
       whileHover={{ scale: 1.04 }}
       whileTap={{ scale: 0.97 }}
-      className="group fixed bottom-5 left-4 sm:left-5 z-40 inline-flex items-center gap-2.5 pl-1.5 pr-3.5 sm:pr-4 py-1.5 rounded-full bg-gradient-to-r from-[#128C7E] via-[#1da851] to-[#25D366] text-white border border-white/25 shadow-[0_12px_30px_rgba(18,140,126,0.38)] hover:shadow-[0_16px_36px_rgba(37,211,102,0.48)] transition-shadow"
+      className="group fixed bottom-[calc(0.875rem+env(safe-area-inset-bottom))] sm:bottom-5 left-3 sm:left-5 z-40 inline-flex items-center gap-2.5 p-1.5 sm:pl-1.5 sm:pr-4 sm:py-1.5 rounded-full bg-gradient-to-r from-[#128C7E] via-[#1da851] to-[#25D366] text-white border border-white/25 shadow-[0_12px_30px_rgba(18,140,126,0.38)] hover:shadow-[0_16px_36px_rgba(37,211,102,0.48)] transition-shadow"
     >
       {/* Subtle pulsing aura behind icon */}
       <span className="pointer-events-none absolute -inset-0.5 rounded-full bg-[#25D366]/25 blur-md opacity-70 group-hover:opacity-100 -z-10 transition-opacity" />
