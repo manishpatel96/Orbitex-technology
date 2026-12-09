@@ -1,12 +1,13 @@
 import "dotenv/config";
 
 import app from "./app.js";
-import prisma from "./config/database.js";
+import prisma, { normalizeDatabaseUrl } from "./config/database.js";
 
 const PORT = Number(process.env.PORT) || 5050;
 let httpServer = null;
 
 function validateEnvironment() {
+  normalizeDatabaseUrl();
   const required = ["DATABASE_URL", "JWT_SECRET"];
   const missing = required.filter((key) => !process.env[key] || !String(process.env[key]).trim());
   if (missing.length > 0) {
