@@ -227,6 +227,28 @@ export function HomePage() {
                 </Link>
               </div>
 
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                <span className="font-semibold text-slate-200">
+                  {lang === "hi" ? "लाइव डेमो देखें:" : "Check Live Demos:"}
+                </span>
+                <a
+                  href="https://restaurant-os-pi-nine.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-sky-300 hover:text-orange-300 hover:underline transition-colors"
+                >
+                  RestaurantOS <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href="https://coaching-os-xi.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-sky-300 hover:text-orange-300 hover:underline transition-colors"
+                >
+                  CoachingOS <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
               {/* Clean Hairline Clarity Strip */}
               <div className="pt-5 border-t border-white/15 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs text-slate-200">
                 <span className="inline-flex items-center gap-1.5">
