@@ -189,19 +189,33 @@ export function Footer() {
               {[
                 { to: "/products", label: isHi ? "सभी SaaS सूट्स" : "Interactive Suite Hub" },
                 { to: "/products/restaurantos", label: "RestaurantOS" },
+                { href: "https://restaurant-os-pi-nine.vercel.app/", label: isHi ? "RestaurantOS लाइव डेमो" : "RestaurantOS Live Demo" },
                 { to: "/products/salonos", label: "SalonOS" },
                 { to: "/products/garage-pro", label: "Garage Pro" },
                 { to: "/products/coachingos", label: "CoachingOS" },
+                { href: "https://coaching-os-xi.vercel.app/", label: isHi ? "CoachingOS लाइव डेमो" : "CoachingOS Live Demo" },
                 { to: "/portfolio", label: t("nav.portfolio") }
               ].map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className="group inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5 text-[var(--accent-secondary)] opacity-0 -ml-2 group-hover:opacity-100 group-hover:ml-0 transition-all" />
-                    <span>{item.label}</span>
-                  </Link>
+                <li key={item.to || item.href}>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5 text-[var(--accent-secondary)] opacity-0 -ml-2 group-hover:opacity-100 group-hover:ml-0 transition-all" />
+                      <span>{item.label}</span>
+                    </a>
+                  ) : (
+                    <Link
+                      to={item.to}
+                      className="group inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5 text-[var(--accent-secondary)] opacity-0 -ml-2 group-hover:opacity-100 group-hover:ml-0 transition-all" />
+                      <span>{item.label}</span>
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
