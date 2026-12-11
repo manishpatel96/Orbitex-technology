@@ -503,6 +503,14 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now())
 }
 
+model WhatsAppAutoReply {
+  id        Int      @id @default(autoincrement())
+  messageId String   @unique @db.VarChar(255)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 model MediaAsset {
   id           Int      @id @default(autoincrement())
   fileName     String   @db.VarChar(255)

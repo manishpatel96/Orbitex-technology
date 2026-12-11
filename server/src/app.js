@@ -13,6 +13,7 @@ import crmRoutes from "./modules/admin/crm.routes.js";
 import catalogRoutes from "./modules/admin/catalog.routes.js";
 import contentRoutes from "./modules/admin/content.routes.js";
 import systemRoutes from "./modules/admin/system.routes.js";
+import whatsappWebhookRoutes from "./modules/webhooks/whatsapp.routes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -58,9 +59,18 @@ app.use(
   })
 );
 
-app.use(express.json({ limit: "2mb" }));
+app.use(
+  express.json({
+    limit: "2mb",
+    verify: (req, res, buffer) => {
+      req.rawBody = Buffer.from(buffer);
+    }
+  })
+);
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser(process.env.COOKIE_SECRET));
+
+app.use("/api/webhooks/whatsapp", whatsappWebhookRoutes);
 
 app.use(
   "/api",
