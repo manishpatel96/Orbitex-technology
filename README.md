@@ -24,9 +24,3 @@ Production-ready full-stack web platform for **Orbitex Technologies**, built wit
    npm run dev
    ```
 4. Open `http://localhost:5175` (API runs on `http://localhost:5050`).
-
-## WhatsApp Demo Auto-Reply
-
-The WhatsApp webhook sends the RestaurantOS and CoachingOS demo links when a customer sends the site's demo-inquiry greeting. Configure the Meta WhatsApp Cloud API credentials in the API host environment using the `META_WHATSAPP_*` variables in `server/.env.example`. Set the Meta webhook callback URL to `https://<your-api-host>/api/webhooks/whatsapp`, use the same verify token, and subscribe to the `messages` field.
-
-Apply the database migration with `npx prisma migrate deploy` from `server/` before enabling the webhook. Set `META_WHATSAPP_GRAPH_API_VERSION` to a version currently supported by Meta. Keep the app secret and access token private; do not put them in the frontend or commit them.

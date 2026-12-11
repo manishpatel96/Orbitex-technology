@@ -121,7 +121,7 @@ async function seed() {
     { key: "whatsapp_number", value: "919876543210", group: "contact" },
     {
       key: "whatsapp_prefill",
-      value: "Hello Orbitex Technologies, I would like to discuss software or digital solutions for my business.",
+      value: "Hello Orbitex Technologies, I would like to discuss a software/website solution for my business.",
       group: "contact"
     },
     { key: "office_address_en", value: "Tech Innovation Hub, Sector 62, Noida / Remote Pan-India", group: "contact" },
