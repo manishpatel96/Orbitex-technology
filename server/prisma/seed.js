@@ -1,6 +1,7 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import prisma from "../src/config/database.js";
+import { buildSolutionsCatalogData } from "../src/data/solutionsCatalogSeed.js";
 
 async function seed() {
   console.log("Seeding Orbitex Technologies database...");
@@ -925,6 +926,39 @@ async function seed() {
       create: post
     });
   }
+
+  // 12. 500 Software Solutions Catalogue across 50 Categories
+  const { categories: solCats, items: solItems } = buildSolutionsCatalogData();
+  await prisma.solutionCategory.createMany({
+    data: solCats,
+    skipDuplicates: true
+  });
+
+  const savedSolCats = await prisma.solutionCategory.findMany({
+    select: { id: true, slug: true }
+  });
+  const solCatMap = {};
+  for (const c of savedSolCats) solCatMap[c.slug] = c.id;
+
+  const existingItemSlugs = new Set(
+    (await prisma.solutionItem.findMany({ select: { slug: true } })).map((i) => i.slug)
+  );
+  const newSolRows = solItems
+    .filter((item) => !existingItemSlugs.has(item.slug) && solCatMap[item.categorySlug])
+    .map(({ categorySlug, ...rest }) => ({
+      ...rest,
+      categoryId: solCatMap[categorySlug]
+    }));
+
+  for (let i = 0; i < newSolRows.length; i += 100) {
+    await prisma.solutionItem.createMany({
+      data: newSolRows.slice(i, i + 100),
+      skipDuplicates: true
+    });
+  }
+  console.log(
+    `Synced ${savedSolCats.length} solution categories and added ${newSolRows.length} solution items (${solItems.length} total catalogued).`
+  );
 
   console.log("Orbitex database seed completed successfully!");
 }

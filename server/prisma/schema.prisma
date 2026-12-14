@@ -529,3 +529,56 @@ model AuditLog {
   @@index([createdAt])
   @@index([entity, entityId])
 }
+
+model SolutionCategory {
+  id            Int            @id @default(autoincrement())
+  slug          String         @unique @db.VarChar(140)
+  orderNo       Int            @default(0)
+  nameEn        String         @db.VarChar(160)
+  nameHi        String         @db.VarChar(160)
+  descriptionEn String?        @db.Text
+  descriptionHi String?        @db.Text
+  icon          String         @default("Layers") @db.VarChar(60)
+  tone          String         @default("blue") @db.VarChar(30)
+  isFeatured    Boolean        @default(false)
+  isActive      Boolean        @default(true)
+  solutions     SolutionItem[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([isActive, orderNo])
+}
+
+model SolutionItem {
+  id                 Int              @id @default(autoincrement())
+  slug               String           @unique @db.VarChar(180)
+  categoryId         Int
+  category           SolutionCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  nameEn             String           @db.VarChar(180)
+  nameHi             String           @db.VarChar(180)
+  taglineEn          String           @db.VarChar(255)
+  taglineHi          String           @db.VarChar(255)
+  summaryEn          String           @db.Text
+  summaryHi          String           @db.Text
+  overviewEn         String           @db.LongText
+  overviewHi         String           @db.LongText
+  heroImage          String?          @db.VarChar(500)
+  galleryJson        Json?
+  featuresJson       Json?
+  modulesJson        Json?
+  benefitsJson       Json?
+  plansJson          Json?
+  previewMetricsJson Json?
+  previewItemsJson   Json?
+  relatedProductSlug String?          @db.VarChar(100)
+  priorityRank       Int?
+  isFeatured         Boolean          @default(false)
+  isActive           Boolean          @default(true)
+  sortOrder          Int              @default(0)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([categoryId, sortOrder])
+  @@index([isActive, isFeatured, priorityRank])
+}
+

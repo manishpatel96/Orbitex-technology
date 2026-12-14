@@ -5,6 +5,7 @@ import {
   Users,
   Briefcase,
   Box,
+  Layers,
   FolderKanban,
   FileText,
   BookOpen,
@@ -46,8 +47,9 @@ const NAV_GROUPS = [
   {
     group: "Digital Catalog",
     items: [
-      { to: "/admin/services", label: "Services", icon: Briefcase, perms: ["cms.manage", "products.manage"] },
+      { to: "/admin/solutions", label: "500+ Solutions Hub", icon: Layers, perms: ["products.manage", "cms.manage"] },
       { to: "/admin/products", label: "SaaS Products", icon: Box, perms: ["products.manage", "cms.manage"] },
+      { to: "/admin/services", label: "Services", icon: Briefcase, perms: ["cms.manage", "products.manage"] },
       { to: "/admin/portfolio", label: "Case Studies", icon: FolderKanban, perms: ["cms.manage", "products.manage"] }
     ]
   },

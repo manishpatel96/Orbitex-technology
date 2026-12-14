@@ -38,7 +38,10 @@ router.get(
       products,
       projects,
       pricingPlans,
-      testimonials
+      testimonials,
+      solutionCategories,
+      prioritySolutions,
+      solutionCount
     ] = await Promise.all([
       prisma.siteSetting.findMany(),
       prisma.pageSection.findMany({
@@ -65,7 +68,45 @@ router.get(
       prisma.testimonial.findMany({
         where: { isApproved: true },
         orderBy: { createdAt: "desc" }
-      })
+      }),
+      prisma.solutionCategory.findMany({
+        where: { isActive: true },
+        orderBy: { orderNo: "asc" },
+        select: {
+          id: true,
+          slug: true,
+          orderNo: true,
+          nameEn: true,
+          nameHi: true,
+          descriptionEn: true,
+          descriptionHi: true,
+          icon: true,
+          tone: true,
+          isFeatured: true,
+          _count: { select: { solutions: { where: { isActive: true } } } }
+        }
+      }),
+      prisma.solutionItem.findMany({
+        where: { isActive: true, priorityRank: { not: null } },
+        orderBy: { priorityRank: "asc" },
+        select: {
+          id: true,
+          slug: true,
+          categoryId: true,
+          nameEn: true,
+          nameHi: true,
+          taglineEn: true,
+          taglineHi: true,
+          heroImage: true,
+          relatedProductSlug: true,
+          priorityRank: true,
+          isFeatured: true,
+          category: {
+            select: { slug: true, orderNo: true, nameEn: true, nameHi: true, icon: true, tone: true }
+          }
+        }
+      }),
+      prisma.solutionItem.count({ where: { isActive: true } })
     ]);
 
     res.json({
@@ -77,7 +118,13 @@ router.get(
         products,
         projects,
         pricingPlans,
-        testimonials
+        testimonials,
+        solutionCategories,
+        prioritySolutions,
+        solutionStats: {
+          categories: solutionCategories.length,
+          solutions: solutionCount
+        }
       }
     });
   })
@@ -368,6 +415,8 @@ router.post(
 const demoSchema = z.object({
   productId: z.coerce.number().int().optional(),
   productSlug: z.string().optional(),
+  solutionTitle: z.string().trim().max(180).optional(),
+  solutionSlug: z.string().trim().max(180).optional(),
   name: z.string().trim().min(2, "Name is required"),
   email: z.string().email().optional().or(z.literal("")),
   phone: z.string().trim().min(6, "Phone number is required"),
@@ -390,6 +439,12 @@ router.post(
       product = await prisma.product.findUnique({ where: { slug: data.productSlug } });
     }
 
+    const demoSubject =
+      data.solutionTitle ||
+      (product ? product.nameEn : null) ||
+      data.businessType ||
+      "Orbitex Software Solution";
+
     const result = await prisma.$transaction(async (tx) => {
       const lead = await tx.lead.create({
         data: {
@@ -397,14 +452,14 @@ router.post(
           email: data.email || null,
           phone: data.phone,
           company: data.businessName,
-          service: product ? `Demo: ${product.nameEn}` : "Software Demo",
-          message: data.notes || `Requested demo for ${product ? product.nameEn : data.businessType || "Orbitex SaaS"}`,
+          service: `Demo: ${demoSubject}`,
+          message: data.notes || `Requested demo for ${demoSubject}`,
           source: "DEMO_REQUEST",
           priority: "HIGH",
           activities: {
             create: {
               type: "MEETING",
-              content: `Product demo requested (${product ? product.nameEn : "General"}) for ${data.businessName}`
+              content: `Software demo requested (${demoSubject}) for ${data.businessName}`
             }
           }
         }
@@ -417,9 +472,9 @@ router.post(
           email: data.email || null,
           phone: data.phone,
           businessName: data.businessName,
-          businessType: data.businessType || null,
+          businessType: data.businessType || data.solutionTitle || null,
           preferredDate: data.preferredDate || null,
-          notes: data.notes || null,
+          notes: data.notes || (data.solutionSlug ? `Requested /solutions/${data.solutionSlug}` : null),
           leadId: lead.id
         }
       });
@@ -723,6 +778,183 @@ router.post(
       message: "Thank you for your feedback! It will appear once verified by our team.",
       data: { id: item.id }
     });
+  })
+);
+
+// ---------- 50-Category / 500-Software Solutions Directory ----------
+
+const LIGHT_SOLUTION_SELECT = {
+  id: true,
+  slug: true,
+  categoryId: true,
+  nameEn: true,
+  nameHi: true,
+  taglineEn: true,
+  taglineHi: true,
+  summaryEn: true,
+  summaryHi: true,
+  heroImage: true,
+  relatedProductSlug: true,
+  priorityRank: true,
+  isFeatured: true,
+  sortOrder: true,
+  category: {
+    select: {
+      id: true,
+      slug: true,
+      orderNo: true,
+      nameEn: true,
+      nameHi: true,
+      icon: true,
+      tone: true
+    }
+  }
+};
+
+router.get(
+  "/solutions",
+  asyncHandler(async (req, res) => {
+    const q = String(req.query.q || "").trim();
+    const categorySlug = String(req.query.category || "").trim();
+    const featuredOnly = req.query.featured === "true";
+    const priorityOnly = req.query.priority === "true";
+    const limit = Math.min(Math.max(Number(req.query.limit) || 500, 1), 500);
+    const offset = Math.max(Number(req.query.offset) || 0, 0);
+
+    const where = { isActive: true };
+    if (categorySlug && categorySlug !== "all") {
+      where.category = { slug: categorySlug, isActive: true };
+    }
+    if (featuredOnly) where.isFeatured = true;
+    if (priorityOnly) where.priorityRank = { not: null };
+    if (q) {
+      where.OR = [
+        { nameEn: { contains: q } },
+        { nameHi: { contains: q } },
+        { taglineEn: { contains: q } },
+        { summaryEn: { contains: q } },
+        { slug: { contains: q.toLowerCase().replace(/\s+/g, "-") } },
+        { category: { nameEn: { contains: q } } },
+        { category: { nameHi: { contains: q } } }
+      ];
+    }
+
+    const [categories, items, totalFiltered, priorityItems, totalAll] = await Promise.all([
+      prisma.solutionCategory.findMany({
+        where: { isActive: true },
+        orderBy: { orderNo: "asc" },
+        select: {
+          id: true,
+          slug: true,
+          orderNo: true,
+          nameEn: true,
+          nameHi: true,
+          descriptionEn: true,
+          descriptionHi: true,
+          icon: true,
+          tone: true,
+          isFeatured: true,
+          _count: { select: { solutions: { where: { isActive: true } } } }
+        }
+      }),
+      prisma.solutionItem.findMany({
+        where,
+        orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+        skip: offset,
+        take: limit,
+        select: LIGHT_SOLUTION_SELECT
+      }),
+      prisma.solutionItem.count({ where }),
+      prisma.solutionItem.findMany({
+        where: { isActive: true, priorityRank: { not: null } },
+        orderBy: { priorityRank: "asc" },
+        select: LIGHT_SOLUTION_SELECT
+      }),
+      prisma.solutionItem.count({ where: { isActive: true } })
+    ]);
+
+    res.json({
+      success: true,
+      data: {
+        categories,
+        items,
+        priorityItems,
+        totalCount: totalAll,
+        filteredCount: totalFiltered,
+        limit,
+        offset
+      }
+    });
+  })
+);
+
+router.get(
+  "/solutions/:slug",
+  asyncHandler(async (req, res) => {
+    const slug = String(req.params.slug || "").trim();
+
+    const item = await prisma.solutionItem.findFirst({
+      where: { slug, isActive: true },
+      include: { category: true }
+    });
+
+    if (item) {
+      const [siblings, relatedProduct, prevItem, nextItem] = await Promise.all([
+        prisma.solutionItem.findMany({
+          where: { categoryId: item.categoryId, isActive: true, id: { not: item.id } },
+          orderBy: { sortOrder: "asc" },
+          take: 10,
+          select: LIGHT_SOLUTION_SELECT
+        }),
+        item.relatedProductSlug
+          ? prisma.product.findFirst({ where: { slug: item.relatedProductSlug, isActive: true } })
+          : Promise.resolve(null),
+        prisma.solutionItem.findFirst({
+          where: { isActive: true, sortOrder: { lt: item.sortOrder } },
+          orderBy: { sortOrder: "desc" },
+          select: { slug: true, nameEn: true, nameHi: true }
+        }),
+        prisma.solutionItem.findFirst({
+          where: { isActive: true, sortOrder: { gt: item.sortOrder } },
+          orderBy: { sortOrder: "asc" },
+          select: { slug: true, nameEn: true, nameHi: true }
+        })
+      ]);
+
+      return res.json({
+        success: true,
+        data: {
+          type: "item",
+          item,
+          siblings,
+          relatedProduct,
+          prevItem,
+          nextItem
+        }
+      });
+    }
+
+    const category = await prisma.solutionCategory.findFirst({
+      where: { slug, isActive: true }
+    });
+
+    if (category) {
+      const items = await prisma.solutionItem.findMany({
+        where: { categoryId: category.id, isActive: true },
+        orderBy: { sortOrder: "asc" },
+        select: LIGHT_SOLUTION_SELECT
+      });
+      return res.json({
+        success: true,
+        data: {
+          type: "category",
+          category,
+          items
+        }
+      });
+    }
+
+    return res.status(404).json({ success: false, message: "Solution not found" });
   })
 );
 

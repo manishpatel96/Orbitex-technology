@@ -35,7 +35,9 @@ import {
   Film,
   Truck,
   Lock,
-  BadgeIndianRupee
+  BadgeIndianRupee,
+  Users,
+  CheckCircle2
 } from "lucide-react";
 
 const ICON_MAP = {
@@ -75,7 +77,9 @@ const ICON_MAP = {
   Film,
   Truck,
   Lock,
-  BadgeIndianRupee
+  BadgeIndianRupee,
+  Users,
+  CheckCircle2
 };
 
 export function DynamicIcon({ name, className = "w-5 h-5" }) {

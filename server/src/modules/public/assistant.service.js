@@ -296,22 +296,130 @@ function pick(row, field, lang) {
 }
 
 async function loadLivePlatformContext() {
-  const [settingsRows, services, products, pricingPlans, projects, internships, team, posts] =
-    await Promise.all([
-      prisma.siteSetting.findMany(),
-      prisma.service.findMany({ where: { isActive: true }, include: { category: true }, orderBy: { sortOrder: "asc" } }),
-      prisma.product.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
-      prisma.pricingPlan.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
-      prisma.project.findMany({ where: { isPublished: true }, orderBy: { sortOrder: "asc" } }),
-      prisma.internshipProgram.findMany({ where: { isOpen: true }, orderBy: { sortOrder: "asc" } }),
-      prisma.teamMember.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
-      prisma.blogPost.findMany({ where: { isPublished: true }, orderBy: { createdAt: "desc" }, take: 5 })
-    ]);
+  const [
+    settingsRows,
+    services,
+    products,
+    pricingPlans,
+    projects,
+    internships,
+    team,
+    posts,
+    solutionCategories,
+    solutionCount
+  ] = await Promise.all([
+    prisma.siteSetting.findMany(),
+    prisma.service.findMany({ where: { isActive: true }, include: { category: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.product.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.pricingPlan.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.project.findMany({ where: { isPublished: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.internshipProgram.findMany({ where: { isOpen: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.teamMember.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.blogPost.findMany({ where: { isPublished: true }, orderBy: { createdAt: "desc" }, take: 5 }),
+    prisma.solutionCategory.findMany({
+      where: { isActive: true },
+      orderBy: { orderNo: "asc" },
+      select: {
+        id: true,
+        slug: true,
+        orderNo: true,
+        nameEn: true,
+        nameHi: true,
+        descriptionEn: true,
+        descriptionHi: true
+      }
+    }),
+    prisma.solutionItem.count({ where: { isActive: true } })
+  ]);
 
   const settings = {};
   for (const r of settingsRows) settings[r.key] = r.value;
 
-  return { settings, services, products, pricingPlans, projects, internships, team, posts };
+  return {
+    settings,
+    services,
+    products,
+    pricingPlans,
+    projects,
+    internships,
+    team,
+    posts,
+    solutionCategories,
+    solutionCount
+  };
+}
+
+const STOP_WORDS = new Set([
+  "what", "does", "orbitex", "have", "need", "want", "tell", "about", "show", "with", "for",
+  "your", "best", "software", "system", "platform", "management", "solution", "solutions",
+  "please", "price", "cost", "pricing", "demo", "features", "can", "you", "build", "make",
+  "looking", "interested", "available", "info", "details", "more", "how", "much"
+]);
+
+async function findMatchingSolutionFromCatalog(rawQuery, categories = []) {
+  const clean = String(rawQuery || "").toLowerCase().trim();
+  const normalizedSlug = clean.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const tokens = clean
+    .replace(/[^a-z0-9\u0900-\u097F\s]/gi, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+
+  const orFilters = [];
+  if (clean.length >= 4) {
+    orFilters.push({ nameEn: { contains: clean } });
+    orFilters.push({ slug: { contains: normalizedSlug } });
+  }
+  for (const token of tokens.slice(0, 5)) {
+    orFilters.push({ nameEn: { contains: token } });
+    orFilters.push({ nameHi: { contains: token } });
+    orFilters.push({ summaryEn: { contains: token } });
+  }
+
+  let bestItem = null;
+  let bestScore = 0;
+
+  if (orFilters.length > 0) {
+    const candidates = await prisma.solutionItem.findMany({
+      where: { isActive: true, OR: orFilters },
+      include: { category: true },
+      take: 25,
+      orderBy: [{ priorityRank: "asc" }, { sortOrder: "asc" }]
+    });
+
+    for (const item of candidates) {
+      const nameLow = item.nameEn.toLowerCase();
+      const summaryLow = `${item.taglineEn} ${item.summaryEn}`.toLowerCase();
+      let score = 0;
+      if (clean.includes(nameLow) || nameLow.includes(clean)) score += 28;
+      if (normalizedSlug && item.slug === normalizedSlug) score += 35;
+      for (const tok of tokens) {
+        if (nameLow.includes(tok)) score += 10;
+        else if (summaryLow.includes(tok)) score += 4;
+      }
+      if (item.priorityRank) score += 3;
+      if (score > bestScore) {
+        bestScore = score;
+        bestItem = item;
+      }
+    }
+  }
+
+  let matchedCat = null;
+  let bestCatScore = 0;
+  for (const cat of categories) {
+    const cName = cat.nameEn.toLowerCase();
+    let score = 0;
+    if (clean.includes(cName)) score += 20;
+    for (const tok of tokens) {
+      if (cName.includes(tok)) score += 8;
+    }
+    if (score > bestCatScore) {
+      bestCatScore = score;
+      matchedCat = cat;
+    }
+  }
+
+  return { bestItem, bestScore, matchedCat, bestCatScore };
 }
 
 /**
@@ -332,16 +440,16 @@ export async function answerAssistantQuery({ message, lang = "en", contextTopic 
   if (/^(hi|hello|hey|namaste|good morning|good evening|hii+|नमस्ते|हेलो)[!.\s]*$/i.test(raw)) {
     return {
       reply: isHi
-        ? "नमस्ते! मैं Orbitex AI Guide हूँ। आप मुझसे हमारी 22 सेवाओं, SaaS प्रोडक्ट्स (RestaurantOS, SalonOS, Garage Pro, CoachingOS), पैकेज कीमतों, इंटर्नशिप, या डेमो बुकिंग के बारे में कोई भी सवाल पूछ सकते हैं।"
-        : "Hello! I'm the Orbitex AI Guide. You can ask me anything about our 22 engineering services, ready SaaS suites (RestaurantOS, SalonOS, Garage Pro, CoachingOS), pricing plans, internships, ROI tools, or book a consultation.",
+        ? `नमस्ते! मैं Orbitex AI Guide हूँ। आप मुझसे हमारी 50+ बिज़नेस कैटेगरी के ${db.solutionCount || 500}+ सॉफ्टवेयर सॉल्यूशंस, 22 इंजीनियरिंग सेवाओं, तैयार SaaS प्रोडक्ट्स (RestaurantOS, SalonOS, Garage Pro, CoachingOS), कीमतों, या डेमो बुकिंग के बारे में कोई भी सवाल पूछ सकते हैं।`
+        : `Hello! I'm the Orbitex AI Guide. Ask me anything about our ${db.solutionCount || 500}+ software solutions across ${db.solutionCategories.length || 50} business categories, our 22 engineering services, ready SaaS suites (RestaurantOS, SalonOS, Garage Pro, CoachingOS), pricing plans, or demo booking.`,
       topic: "greeting",
       links: [
-        { label: isHi ? "SaaS प्रोडक्ट्स देखें" : "Explore SaaS Suite", to: "/products" },
-        { label: isHi ? "प्राइसिंग देखें" : "View Pricing Plans", to: "/pricing" }
+        { label: isHi ? "500+ सॉफ्टवेयर कैटलॉग देखें" : "Explore 500+ Solutions", to: "/solutions" },
+        { label: isHi ? "SaaS प्रोडक्ट्स देखें" : "Explore SaaS Suite", to: "/products" }
       ],
       suggestedFollowUps: isHi
-        ? ["RestaurantOS की कीमत क्या है?", "वेबसाइट बनाने में कितना खर्च आता है?", "इंटर्नशिप कैसे जॉइन करें?"]
-        : ["Tell me about RestaurantOS pricing", "How much does a website cost?", "What industries do you serve?"]
+        ? ["500 सॉफ्टवेयर कैटलॉग की जानकारी दें", "RestaurantOS की कीमत क्या है?", "अस्पताल या जिम सॉफ्टवेयर दिखाएं"]
+        : ["Show Top 10 priority software solutions", "Do you have Hospital or Pharmacy software?", "How much does RestaurantOS cost?"]
     };
   }
 
@@ -418,6 +526,83 @@ export async function answerAssistantQuery({ message, lang = "en", contextTopic 
       suggestedFollowUps: isHi
         ? ["क्या मेरी वेबसाइट में Admin CMS मिलेगा?", "कस्टम सॉफ्टवेयर बनवाना है"]
         : ["Does Growth Platform include Admin CMS?", "Explore Custom Software & SaaS"]
+    };
+  }
+
+  // 2.6 Full 500+ Software Solutions Catalogue & Priority Top-10 Overview
+  if (includesAny(q, ["500", "catalogue", "catalog", "50 categories", "all solutions", "priority software", "top 10 software", "kitne software", "सॉफ्टवेयर कैटलॉग", "50 कैटेगरी", "सभी सॉफ्टवेयर"])) {
+    const totalCats = db.solutionCategories.length || 50;
+    const totalItems = db.solutionCount || 500;
+    const reply = isHi
+      ? `ऑर्बिटेक्स टेक्नोलॉजीज़ के पास ${totalCats} बिज़नेस कैटेगरी में ${totalItems}+ सॉफ्टवेयर सॉल्यूशंस का संपूर्ण पोर्टफोलियो उपलब्ध है:\n\n• प्रमुख 10 प्राथमिकता वाले प्रोडक्ट्स: RestaurantOS, CoachingOS, SalonOS, Retail POS, Gym Management, Hospital Management, Pharmacy Software, Garage Management, Hotel Management और CRM Software।\n• बिज़नेस मॉडल: वन-टाइम सेटअप/डेवलपमेंट शुल्क + किफ़ायती मासिक सब्सक्रिप्शन + वार्षिक मेंटेनेंस व सपोर्ट SLA।\n• आप सभी ${totalCats} कैटेगरी और प्रत्येक सॉफ्टवेयर के फीचर्स, मॉड्यूल व प्लान्स को हमारे /solutions पोर्टल पर देख सकते हैं।`
+      : `Orbitex Technologies maintains a ${totalItems}+ Software Solutions portfolio spanning ${totalCats} specialized industry categories:\n\n• Top 10 Local Market Priorities: RestaurantOS, CoachingOS, SalonOS, Retail POS, Gym Management, Hospital Management, Pharmacy Software, Garage Management, Hotel Management, and Business CRM.\n• Commercial Model: Flexible One-Time Setup + Monthly Cloud Subscription + Ongoing Maintenance & Compliance Support.\n• Every single solution has its own dedicated overview, modules list, dashboard preview, and quote/demo page inside our Solutions Hub.`;
+
+    return {
+      reply,
+      topic: "solutions-catalogue",
+      links: [
+        { label: isHi ? `सभी ${totalItems}+ सॉल्यूशंस देखें` : `Browse All ${totalItems}+ Solutions`, to: "/solutions" },
+        { label: isHi ? "डेमो व कोटेशन मांगें" : "Request Demo / Quote", action: "demo" }
+      ],
+      suggestedFollowUps: isHi
+        ? ["जिम या फार्मेसी सॉफ्टवेयर दिखाएं", "प्राइसिंग प्लान्स कैसे काम करते हैं?", "कस्टम डेवलपमेंट करवाना है"]
+        : ["Show Gym Management System details", "Tell me about Hospital Management System", "How does Setup + Monthly pricing work?"]
+    };
+  }
+
+  // 2.7 Exact or High-Confidence Match in the 500-Software Solutions Catalogue
+  const catalogMatch = await findMatchingSolutionFromCatalog(raw, db.solutionCategories);
+  if (catalogMatch.bestItem && catalogMatch.bestScore >= 14) {
+    const sol = catalogMatch.bestItem;
+    const solName = pick(sol, "name", isHi ? "hi" : "en");
+    const solTag = pick(sol, "tagline", isHi ? "hi" : "en");
+    const solSummary = pick(sol, "summary", isHi ? "hi" : "en");
+    const catName = sol.category ? pick(sol.category, "name", isHi ? "hi" : "en") : "Software Solution";
+    const feats = Array.isArray(sol.featuresJson)
+      ? sol.featuresJson.slice(0, 4).map((f) => (typeof f === "string" ? f : f?.[isHi ? "hi" : "en"] || f?.en)).filter(Boolean)
+      : [];
+    const reply = isHi
+      ? `${solName} (${catName} कैटेगरी) — ${solTag}।\n\n${solSummary}${feats.length ? `\n• प्रमुख विशेषताएँ: ${feats.join(" • ")}` : ""}\n• मॉडल: सेटअप + मासिक सब्सक्रिप्शन + मेंटेनेंस सपोर्ट।`
+      : `${solName} (${catName}) — ${solTag}.\n\n${solSummary}${feats.length ? `\n• Key Features: ${feats.join(" • ")}` : ""}\n• Pricing Model: One-time Setup + Affordable Monthly Subscription + Maintenance SLA.`;
+
+    return {
+      reply,
+      topic: `solution:${sol.slug}`,
+      demoProductSlug: sol.relatedProductSlug || undefined,
+      links: [
+        { label: isHi ? `${sol.nameEn} पेज खोलें` : `View ${sol.nameEn}`, to: `/solutions/${sol.slug}` },
+        { label: isHi ? "डेमो / कोटेशन बुक करें" : "Request Demo / Quote", action: "demo", productSlug: sol.relatedProductSlug || undefined }
+      ],
+      suggestedFollowUps: isHi
+        ? [`${sol.category?.nameEn || "इस कैटेगरी"} के अन्य सॉफ्टवेयर`, "सभी 500 सॉल्यूशंस देखें"]
+        : [`More in ${sol.category?.nameEn || "this category"}`, "Browse all 500+ solutions"]
+    };
+  }
+
+  if (catalogMatch.matchedCat && catalogMatch.bestCatScore >= 12) {
+    const cat = catalogMatch.matchedCat;
+    const catItems = await prisma.solutionItem.findMany({
+      where: { categoryId: cat.id, isActive: true },
+      orderBy: { sortOrder: "asc" },
+      take: 5,
+      select: { slug: true, nameEn: true, nameHi: true }
+    });
+    const catTitle = pick(cat, "name", isHi ? "hi" : "en");
+    const listText = catItems.map((i) => `• ${pick(i, "name", isHi ? "hi" : "en")}`).join("\n");
+    const reply = isHi
+      ? `${catTitle} कैटेगरी में हमारे तैयार सॉफ्टवेयर समाधान:\n${listText}\n\nप्रत्येक सॉफ्टवेयर का अपना पूरा विवरण, फीचर्स, मॉड्यूल और प्राइसिंग पेज उपलब्ध है।`
+      : `In our ${catTitle} category, Orbitex offers multiple ready & customizable platforms including:\n${listText}\n\nExplore the full category to view features, live workflow previews, and deployment plans.`;
+
+    return {
+      reply,
+      topic: `solution-cat:${cat.slug}`,
+      links: [
+        { label: isHi ? `${catTitle} सॉल्यूशंस देखें` : `Explore ${catTitle}`, to: `/solutions?category=${cat.slug}` },
+        ...(catItems[0] ? [{ label: catItems[0].nameEn, to: `/solutions/${catItems[0].slug}` }] : [])
+      ],
+      suggestedFollowUps: isHi
+        ? ["सेटअप और मासिक शुल्क क्या है?", "डेमो बुक करें"]
+        : ["Request a custom quote", "Browse all 50 categories"]
     };
   }
 

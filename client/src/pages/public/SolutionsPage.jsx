@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Sparkles
 } from "lucide-react";
+import api, { resolveUploadUrl } from "../../lib/api";
 import { useApp } from "../../context/AppContext";
 import { pickLang } from "../../i18n";
 import { DynamicIcon } from "../../components/common/IconMap";
@@ -20,34 +21,66 @@ import {
 import { PageHeroBanner } from "../../components/common/PageHeroBanner";
 import { FaqAccordion } from "../../components/common/FaqAccordion";
 import { ProductInteractivePreview } from "../../components/sections/ProductInteractivePreview";
+import { SolutionDetailView } from "../../components/sections/SolutionDetailView";
+import { SolutionsDirectoryHub } from "../../components/sections/SolutionsDirectoryHub";
 import {
   INDUSTRIES_MEGA_GRID,
   STEPS_TO_ENGAGE,
   TONE_CLASSES
 } from "../../data/megaMenuData";
-import { getIndustryBlueprint, INDUSTRY_IMAGES } from "../../data/industryCatalog";
+import { getIndustryBlueprint } from "../../data/industryCatalog";
 
 export function SolutionsPage() {
   const { slug } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const effectiveSlug = slug || (searchParams.get("industry") && searchParams.get("industry") !== "all" ? searchParams.get("industry") : null);
+  const [searchParams] = useSearchParams();
+  const effectiveSlug =
+    slug ||
+    (searchParams.get("industry") && searchParams.get("industry") !== "all"
+      ? searchParams.get("industry")
+      : null);
 
   const { lang, openDemoModal, bootstrap } = useApp();
   const isHi = lang === "hi";
   const [activeRoleIdx, setActiveRoleIdx] = useState(0);
 
-  if (effectiveSlug) {
-    const ind = getIndustryBlueprint(effectiveSlug);
-    if (!ind) {
-      return (
-        <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
-          <h1 className="font-display text-3xl font-bold">Industry solution not found</h1>
-          <Link to="/solutions" className="orbitex-text-accent hover:underline">
-            ← Back to all 12 industries
-          </Link>
-        </div>
-      );
+  const ind = effectiveSlug ? getIndustryBlueprint(effectiveSlug) : null;
+  const [remoteDetail, setRemoteDetail] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState(false);
+
+  useEffect(() => {
+    setActiveRoleIdx(0);
+    if (!effectiveSlug || ind) {
+      setRemoteDetail(null);
+      setDetailLoading(false);
+      setDetailError(false);
+      return;
     }
+
+    let active = true;
+    setDetailLoading(true);
+    setDetailError(false);
+    api
+      .get(`/api/public/solutions/${encodeURIComponent(effectiveSlug)}`)
+      .then((res) => {
+        if (!active) return;
+        setRemoteDetail(res.data?.data || null);
+      })
+      .catch(() => {
+        if (!active) return;
+        setRemoteDetail(null);
+        setDetailError(true);
+      })
+      .finally(() => {
+        if (active) setDetailLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [effectiveSlug, ind]);
+
+  if (effectiveSlug && ind) {
 
     const relatedProduct = ind.relatedProductSlug
       ? (bootstrap.products || []).find((p) => p.slug === ind.relatedProductSlug)
@@ -347,146 +380,116 @@ export function SolutionsPage() {
     );
   }
 
-  // All 12 Industries Directory (/solutions)
-  return (
-    <div>
-      <PageHeroBanner
-        eyebrow={isHi ? "उद्योग-वार समाधान" : "Industries We Serve"}
-        title={
-          isHi
-            ? "12 प्रमुख उद्योगों के लिए तैयार डिजिटल और SaaS समाधान"
-            : "Tailored Digital Systems Across 12 Core Industries"
-        }
-        subtitle={
-          isHi
-            ? "किसी भी उद्योग को चुनें और उसकी चुनौतियाँ, सॉफ्टवेयर मॉड्यूल, भूमिका-वार डैशबोर्ड और रोडमैप विस्तार से देखें।"
-            : "Select any industry to open its full multi-section blueprint, workflow modules, role dashboards, and rollout plan."
-        }
-        image="/images/service-automation.jpg"
-        imageAlt="Orbitex industry automation workflows"
-        badgeRight="12 Interactive Industry Playbooks"
-      />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-12">
-        {/* Quick Jump Pills linking directly to dedicated industry pages */}
-        <div className="flex flex-wrap gap-2">
-          <span className="px-3.5 py-2 rounded-xl text-xs font-semibold btn-primary">
-            {isHi ? `सभी ${INDUSTRIES_MEGA_GRID.length} उद्योग` : `All ${INDUSTRIES_MEGA_GRID.length} Industries`}
-          </span>
-          {INDUSTRIES_MEGA_GRID.map((ind) => (
-            <Link
-              key={ind.id}
-              to={`/solutions/${ind.id}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold orbitex-card text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:border-[var(--border-accent)] transition-colors"
-            >
-              <DynamicIcon name={ind.icon} className="w-3.5 h-3.5" />
-              <span>{isHi ? ind.labelHi : ind.labelEn}</span>
-            </Link>
-          ))}
-        </div>
-
-        {/* Industry Cards Grid */}
-        <StaggerGrid className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {INDUSTRIES_MEGA_GRID.map((sol, idx) => (
-            <StaggerItem key={sol.id} index={idx}>
-              <SpotlightCard className="h-full overflow-hidden flex flex-col justify-between group">
-                <Link to={`/solutions/${sol.id}`} className="block flex-1">
-                  <div className="relative h-44 overflow-hidden bg-slate-950">
-                    <img
-                      src={INDUSTRY_IMAGES[sol.id] || "/images/service-automation.jpg"}
-                      alt={isHi ? sol.labelHi : sol.labelEn}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-elevated)] via-slate-950/35 to-transparent" />
-                    <div
-                      className={`absolute bottom-3 left-4 w-10 h-10 rounded-xl border backdrop-blur-md flex items-center justify-center shadow-lg ${
-                        TONE_CLASSES[sol.tone] || TONE_CLASSES.blue
-                      }`}
-                    >
-                      <DynamicIcon name={sol.icon} className="w-5 h-5" />
-                    </div>
-                  </div>
-
-                  <div className="p-6 space-y-3">
-                    <h2 className="font-display font-bold text-xl group-hover:text-[var(--accent-primary)] transition-colors">
-                      {isHi ? sol.labelHi : sol.labelEn}
-                    </h2>
-                    <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                      <strong>{isHi ? "चुनौती:" : "Challenge:"}</strong> {isHi ? sol.painHi : sol.painEn}
-                    </p>
-                    <div className="px-3 py-2 rounded-xl orbitex-pill-accent text-xs font-semibold">
-                      {isHi ? sol.stackHi : sol.stackEn}
-                    </div>
-                    <ul className="space-y-1.5 pt-1">
-                      {(isHi ? sol.pointsHi : sol.pointsEn).map((pt, i) => (
-                        <li key={i} className="text-xs sm:text-sm flex items-start gap-2 text-[var(--text-secondary)]">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </Link>
-
-                <div className="px-6 pb-6 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
-                  <Link to={`/solutions/${sol.id}`} className="text-xs font-semibold orbitex-text-accent hover:underline inline-flex items-center gap-1">
-                    <span>{isHi ? "विस्तृत पेज खोलें" : "Explore Full Solution"}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => openDemoModal(bootstrap.products?.[0] || null)}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-xl btn-secondary"
-                  >
-                    {isHi ? "डेमो माँगें" : "Request Demo"}
-                  </button>
-                </div>
-              </SpotlightCard>
-            </StaggerItem>
-          ))}
-        </StaggerGrid>
-
-        {/* STEPS TO ENGAGE */}
-        <section className="rounded-3xl orbitex-glass p-6 sm:p-8 border border-[var(--border-subtle)] space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <span className="text-xs font-mono uppercase tracking-widest orbitex-text-accent">
-                {isHi ? "प्रोजेक्ट शुरू करने के चरण" : "STEPS TO ENGAGE"}
-              </span>
-              <h2 className="font-display text-2xl font-bold mt-1">
-                {isHi ? "आइडिया से लाइव लॉन्च तक स्पष्ट 4-चरणीय प्रक्रिया" : "Clear 4-Step Engagement From Requirement to Launch"}
-              </h2>
-            </div>
-            <Link to="/contact?tab=meeting" className="text-xs font-semibold orbitex-text-accent hover:underline inline-flex items-center gap-1">
-              <span>{isHi ? "परामर्श कॉल बुक करें" : "Schedule Technical Call"}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {STEPS_TO_ENGAGE.map((st) => (
-              <Link
-                key={st.num}
-                to={st.to}
-                className="p-5 rounded-2xl orbitex-card hover:border-[var(--border-accent)] space-y-2.5 transition-all group"
-              >
-                <span
-                  className="w-8 h-8 rounded-full text-white font-mono text-xs font-bold flex items-center justify-center shadow-sm"
-                  style={{ background: "var(--btn-grad)" }}
-                >
-                  {st.num}
-                </span>
-                <h3 className="font-display font-bold text-sm group-hover:text-[var(--accent-primary)] transition-colors">
-                  {isHi ? st.titleHi : st.titleEn}
-                </h3>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  {isHi ? st.descHi : st.descEn}
-                </p>
-              </Link>
+  if (effectiveSlug) {
+    if (detailLoading) {
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-6">
+          <div className="h-72 rounded-3xl orbitex-card animate-pulse bg-[var(--bg-subtle)]/50" />
+          <div className="grid sm:grid-cols-3 gap-5">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="h-40 rounded-3xl orbitex-card animate-pulse bg-[var(--bg-subtle)]/50" />
             ))}
           </div>
-        </section>
-      </div>
-    </div>
-  );
+        </div>
+      );
+    }
+
+    if (detailError || !remoteDetail) {
+      return (
+        <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
+          <h1 className="font-display text-3xl font-bold">
+            {isHi ? "सॉफ्टवेयर समाधान नहीं मिला" : "Software solution not found"}
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            {isHi
+              ? "हमारे 50+ कैटेगरी व 500+ सॉफ्टवेयर डायरेक्टरी में अन्य समाधान देखें।"
+              : "Explore all 500+ software systems across 50 business categories in our Solutions Directory."}
+          </p>
+          <Link to="/solutions" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold btn-primary">
+            <span>{isHi ? "← सभी 500+ सॉल्यूशंस देखें" : "← Back to Solutions Directory"}</span>
+          </Link>
+        </div>
+      );
+    }
+
+    if (remoteDetail.type === "category") {
+      const cat = remoteDetail.category;
+      const catItems = remoteDetail.items || [];
+      return (
+        <div>
+          <PageHeroBanner
+            eyebrow={isHi ? `कैटेगरी #${cat.orderNo}` : `Category #${String(cat.orderNo).padStart(2, "0")}`}
+            title={pickLang(cat, "name", lang)}
+            subtitle={pickLang(cat, "description", lang)}
+            image="/images/service-automation.jpg"
+            imageAlt={pickLang(cat, "name", lang)}
+            badgeRight={`${catItems.length} Software Systems`}
+          />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+            <div className="flex items-center justify-between gap-4">
+              <Link to="/solutions" className="text-xs sm:text-sm font-semibold orbitex-text-accent hover:underline">
+                ← {isHi ? "सभी 50 कैटेगरी (500 सॉल्यूशंस)" : "Back to All 50 Categories & 500 Solutions"}
+              </Link>
+              <Link to="/contact?tab=estimator" className="px-4 py-2 rounded-xl text-xs font-semibold btn-primary">
+                {isHi ? "कस्टम कोटेशन माँगें" : "Request Category Quote"}
+              </Link>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {catItems.map((sol) => (
+                <div
+                  key={sol.id}
+                  className="orbitex-card rounded-3xl overflow-hidden border border-[var(--border-subtle)] hover:border-[var(--border-accent)] flex flex-col justify-between transition-all group"
+                >
+                  <Link to={`/solutions/${sol.slug}`} className="block flex-1">
+                    <div className="relative h-40 bg-slate-950 overflow-hidden">
+                      <img
+                        src={resolveUploadUrl(sol.heroImage) || "/images/product-restaurantos.jpg"}
+                        alt={pickLang(sol, "name", lang)}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-5 space-y-2">
+                      <h2 className="font-display font-bold text-lg text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                        {pickLang(sol, "name", lang)}
+                      </h2>
+                      <p className="text-xs font-medium orbitex-text-accent">{pickLang(sol, "tagline", lang)}</p>
+                      <p className="text-xs text-[var(--text-secondary)] line-clamp-2">{pickLang(sol, "summary", lang)}</p>
+                    </div>
+                  </Link>
+                  <div className="px-5 pb-5 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                    <Link to={`/solutions/${sol.slug}`} className="text-xs font-semibold orbitex-text-accent hover:underline inline-flex items-center gap-1">
+                      <span>{isHi ? "विस्तृत पेज खोलें" : "Open Details"}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openDemoModal({
+                          isCatalogSolution: true,
+                          slug: sol.slug,
+                          nameEn: sol.nameEn,
+                          nameHi: sol.nameHi,
+                          taglineEn: sol.taglineEn,
+                          taglineHi: sol.taglineHi,
+                          categoryName: pickLang(cat, "name", lang),
+                          relatedProductSlug: sol.relatedProductSlug || null
+                        })
+                      }
+                      className="text-xs font-semibold px-3 py-1.5 rounded-xl btn-secondary"
+                    >
+                      {isHi ? "डेमो माँगें" : "Request Demo"}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return <SolutionDetailView detail={remoteDetail} />;
+  }
+
+  return <SolutionsDirectoryHub />;
 }

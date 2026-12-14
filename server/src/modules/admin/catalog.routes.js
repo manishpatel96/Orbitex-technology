@@ -340,4 +340,216 @@ router.delete(
   })
 );
 
+// ---------- 50-Category / 500-Software Solutions Catalogue Manager ----------
+
+const solutionCategorySchema = z.object({
+  slug: z.string().trim().min(2).max(140),
+  orderNo: z.coerce.number().int().min(1).default(1),
+  nameEn: z.string().trim().min(2).max(160),
+  nameHi: z.string().trim().min(2).max(160),
+  descriptionEn: z.string().optional().nullable(),
+  descriptionHi: z.string().optional().nullable(),
+  icon: z.string().trim().max(60).default("Layers"),
+  tone: z.string().trim().max(30).default("blue"),
+  isFeatured: z.boolean().default(false),
+  isActive: z.boolean().default(true)
+});
+
+router.get(
+  "/solutions/categories",
+  requirePermission("products.manage", "cms.manage"),
+  asyncHandler(async (req, res) => {
+    const categories = await prisma.solutionCategory.findMany({
+      orderBy: [{ orderNo: "asc" }, { id: "asc" }],
+      include: {
+        _count: { select: { solutions: true } }
+      }
+    });
+    res.json({ success: true, data: categories });
+  })
+);
+
+router.post(
+  "/solutions/categories",
+  requirePermission("products.manage", "cms.manage"),
+  asyncHandler(async (req, res) => {
+    const data = solutionCategorySchema.parse(req.body);
+    const created = await prisma.solutionCategory.create({ data });
+    await logAudit({ userId: req.user.id, action: "CREATE_SOLUTION_CATEGORY", entity: "SolutionCategory", entityId: created.id, req });
+    res.status(201).json({ success: true, data: created });
+  })
+);
+
+router.patch(
+  "/solutions/categories/:id",
+  requirePermission("products.manage", "cms.manage"),
+  asyncHandler(async (req, res) => {
+    const id = parsePositiveId(req.params.id, "ID");
+    const data = solutionCategorySchema.partial().parse(req.body);
+    const updated = await prisma.solutionCategory.update({ where: { id }, data });
+    await logAudit({ userId: req.user.id, action: "UPDATE_SOLUTION_CATEGORY", entity: "SolutionCategory", entityId: id, req });
+    res.json({ success: true, data: updated });
+  })
+);
+
+router.delete(
+  "/solutions/categories/:id",
+  requirePermission("products.manage", "cms.manage"),
+  asyncHandler(async (req, res) => {
+    const id = parsePositiveId(req.params.id, "ID");
+    await prisma.solutionCategory.delete({ where: { id } });
+    await logAudit({ userId: req.user.id, action: "DELETE_SOLUTION_CATEGORY", entity: "SolutionCategory", entityId: id, req });
+    res.json({ success: true, message: "Solution category deleted" });
+  })
+);
+
+const solutionItemSchema = z.object({
+  slug: z.string().trim().min(2).max(180),
+  categoryId: z.coerce.number().int().positive(),
+  nameEn: z.string().trim().min(2).max(180),
+  nameHi: z.string().trim().min(2).max(180),
+  taglineEn: z.string().trim().min(2).max(255),
+  taglineHi: z.string().trim().min(2).max(255),
+  summaryEn: z.string().trim().min(5),
+  summaryHi: z.string().trim().min(5),
+  overviewEn: z.string().trim().min(5),
+  overviewHi: z.string().trim().min(5),
+  heroImage: z.string().max(500).optional().nullable(),
+  galleryJson: z.any().optional(),
+  featuresJson: z.any().optional(),
+  modulesJson: z.any().optional(),
+  benefitsJson: z.any().optional(),
+  plansJson: z.any().optional(),
+  previewMetricsJson: z.any().optional(),
+  previewItemsJson: z.any().optional(),
+  relatedProductSlug: z.string().max(100).optional().nullable(),
+  priorityRank: z.coerce.number().int().min(1).max(100).optional().nullable(),
+  isFeatured: z.boolean().default(false),
+  isActive: z.boolean().default(true),
+  sortOrder: z.coerce.number().int().default(0)
+});
+
+router.get(
+  "/solutions/items",
+  requirePermission("products.manage", "cms.manage"),
+  asyncHandler(async (req, res) => {
+    const q = String(req.query.q || "").trim();
+    const categoryId = req.query.categoryId ? Number(req.query.categoryId) : null;
+    const featured = req.query.featured;
+    const priority = req.query.priority;
+    const active = req.query.active;
+    const page = Math.max(Number(req.query.page) || 1, 1);
+    const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
+    const skip = (page - 1) * limit;
+
+    const where = {};
+    if (categoryId && Number.isInteger(categoryId) && categoryId > 0) where.categoryId = categoryId;
+    if (featured === "true") where.isFeatured = true;
+    if (priority === "true") where.priorityRank = { not: null };
+    if (active === "true") where.isActive = true;
+    if (active === "false") where.isActive = false;
+    if (q) {
+      where.OR = [
+        { nameEn: { contains: q } },
+        { nameHi: { contains: q } },
+        { slug: { contains: q.toLowerCase().replace(/\s+/g, "-") } },
+        { taglineEn: { contains: q } }
+      ];
+    }
+
+    const [items, total, totalAll, activeCount, featuredCount, priorityCount, categoryCount] = await Promise.all([
+      prisma.solutionItem.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+        include: {
+          category: { select: { id: true, orderNo: true, slug: true, nameEn: true, nameHi: true } }
+        }
+      }),
+      prisma.solutionItem.count({ where }),
+      prisma.solutionItem.count(),
+      prisma.solutionItem.count({ where: { isActive: true } }),
+      prisma.solutionItem.count({ where: { isFeatured: true } }),
+      prisma.solutionItem.count({ where: { priorityRank: { not: null } } }),
+      prisma.solutionCategory.count()
+    ]);
+
+    res.json({
+      success: true,
+      data: {
+        items,
+        total,
+        page,
+        limit,
+        totalPages: Math.max(Math.ceil(total / limit), 1),
+        stats: {
+          totalItems: totalAll,
+          activeItems: activeCount,
+          featuredItems: featuredCount,
+          priorityItems: priorityCount,
+          categoryCount
+        }
+      }
+    });
+  })
+);
+
+router.get(
+  "/solutions/items/:id",
+  requirePermission("products.manage", "cms.manage"),
+  asyncHandler(async (req, res) => {
+    const id = parsePositiveId(req.params.id, "ID");
+    const item = await prisma.solutionItem.findUnique({
+      where: { id },
+      include: { category: true }
+    });
+    if (!item) {
+      return res.status(404).json({ success: false, message: "Solution item not found" });
+    }
+    res.json({ success: true, data: item });
+  })
+);
+
+router.post(
+  "/solutions/items",
+  requirePermission("products.manage", "cms.manage"),
+  asyncHandler(async (req, res) => {
+    const data = solutionItemSchema.parse(req.body);
+    const created = await prisma.solutionItem.create({
+      data,
+      include: { category: true }
+    });
+    await logAudit({ userId: req.user.id, action: "CREATE_SOLUTION_ITEM", entity: "SolutionItem", entityId: created.id, req });
+    res.status(201).json({ success: true, data: created });
+  })
+);
+
+router.patch(
+  "/solutions/items/:id",
+  requirePermission("products.manage", "cms.manage"),
+  asyncHandler(async (req, res) => {
+    const id = parsePositiveId(req.params.id, "ID");
+    const data = solutionItemSchema.partial().parse(req.body);
+    const updated = await prisma.solutionItem.update({
+      where: { id },
+      data,
+      include: { category: true }
+    });
+    await logAudit({ userId: req.user.id, action: "UPDATE_SOLUTION_ITEM", entity: "SolutionItem", entityId: id, req });
+    res.json({ success: true, data: updated });
+  })
+);
+
+router.delete(
+  "/solutions/items/:id",
+  requirePermission("products.manage", "cms.manage"),
+  asyncHandler(async (req, res) => {
+    const id = parsePositiveId(req.params.id, "ID");
+    await prisma.solutionItem.delete({ where: { id } });
+    await logAudit({ userId: req.user.id, action: "DELETE_SOLUTION_ITEM", entity: "SolutionItem", entityId: id, req });
+    res.json({ success: true, message: "Solution item deleted" });
+  })
+);
+
 export default router;

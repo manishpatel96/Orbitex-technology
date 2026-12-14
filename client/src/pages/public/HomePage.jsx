@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
@@ -15,7 +15,8 @@ import {
   Compass,
   Code2,
   Pause,
-  Play
+  Play,
+  Search
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useApp } from "../../context/AppContext";
@@ -51,14 +52,25 @@ const HERO_VIDEOS = [
 
 export function HomePage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { bootstrap, lang, openDemoModal, openCommandPalette } = useApp();
-  const { sections = [], services = [], products = [], projects = [], testimonials = [] } = bootstrap;
+  const {
+    sections = [],
+    services = [],
+    products = [],
+    projects = [],
+    testimonials = [],
+    solutionCategories = [],
+    prioritySolutions = [],
+    solutionStats = {}
+  } = bootstrap;
 
   const [selectedProdIdx, setSelectedProdIdx] = useState(0);
   const [heroStageIdx, setHeroStageIdx] = useState(0);
   const [autoCycle, setAutoCycle] = useState(true);
   const [heroVideoIdx, setHeroVideoIdx] = useState(0);
   const [videoPlaying, setVideoPlaying] = useState(true);
+  const [homeCatalogSearch, setHomeCatalogSearch] = useState("");
   const heroVideoRefs = useRef([]);
   const prevHeroVideoIdxRef = useRef(0);
 
@@ -187,10 +199,18 @@ export function HomePage() {
               transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-6 space-y-6"
             >
-              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold border border-white/20 text-sky-200 shadow-xs">
+              <Link
+                to="/solutions"
+                className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/18 backdrop-blur-md text-xs font-semibold border border-white/20 text-sky-200 shadow-xs transition-colors"
+              >
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                <span>{t("hero.badge")}</span>
-              </div>
+                <span>
+                  {lang === "hi"
+                    ? `${solutionStats.categories || 50}+ बिज़नेस कैटेगरी · ${solutionStats.solutions || 500}+ सॉफ्टवेयर सॉल्यूशंस`
+                    : `${solutionStats.categories || 50}+ Categories · ${solutionStats.solutions || 500}+ Software Solutions`}
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-orange-300" />
+              </Link>
 
               <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold tracking-tight leading-[1.05] text-white drop-shadow-sm">
                 <span>{headlineStart} </span>
@@ -211,10 +231,10 @@ export function HomePage() {
 
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <Link
-                  to="/products"
+                  to="/solutions"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl text-sm font-semibold btn-primary"
                 >
-                  <span>{heroSec ? pickLang(heroSec, "ctaLabel", lang) : t("hero.ctaPrimary")}</span>
+                  <span>{lang === "hi" ? "हमारे 500+ सॉफ्टवेयर समाधान देखें" : "Explore Our Software Solutions"}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
@@ -520,6 +540,129 @@ export function HomePage() {
           </div>
         </section>
       )}
+
+      {/* 3B. 500+ SOFTWARE PORTFOLIO & PRIORITY SOLUTIONS HUB */}
+      <section className="py-16 lg:py-20 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-accent)] text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-primary)" }}>
+                <Layers className="w-3.5 h-3.5" />
+                {lang === "hi" ? "50+ बिज़नेस कैटेगरी · 500+ सॉल्यूशंस" : "50+ Categories · 500+ Software Portfolio"}
+              </span>
+              <h2 className="mt-3 font-display text-2xl sm:text-3xl lg:text-4xl font-bold">
+                {lang === "hi"
+                  ? "हर उद्योग के लिए 500 तैयार व कस्टमाइज़ेबल सॉफ्टवेयर प्रोजेक्ट्स"
+                  : "Discover Solutions for 50+ Business Categories"}
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)]">
+                {lang === "hi"
+                  ? "रेस्टोरेंट, कोचिंग, सैलून, हॉस्पिटल, फार्मेसी, गैराज, होटल व रिटेल POS — सेटअप + किफ़ायती मासिक सब्सक्रिप्शन + मेंटेनेंस सपोर्ट मॉडल।"
+                  : "One-time setup + affordable monthly SaaS subscription + reliable maintenance SLA across high-demand local and enterprise industries."}
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const term = homeCatalogSearch.trim();
+                  navigate(term ? `/solutions?q=${encodeURIComponent(term)}` : "/solutions");
+                }}
+                className="relative flex-1 sm:w-72"
+              >
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  value={homeCatalogSearch}
+                  onChange={(e) => setHomeCatalogSearch(e.target.value)}
+                  placeholder={lang === "hi" ? "500 सॉफ्टवेयर खोजें (जैसे Gym, POS)..." : "Search 500+ software (Gym, POS)..."}
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs sm:text-sm outline-none focus:border-[var(--accent-primary)]"
+                />
+              </form>
+              <Link
+                to={homeCatalogSearch.trim() ? `/solutions?q=${encodeURIComponent(homeCatalogSearch.trim())}` : "/solutions"}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold btn-primary shrink-0"
+              >
+                <span>{lang === "hi" ? "सभी 500 सॉल्यूशंस देखें" : "Explore All 500"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Priority Top 10 High-Demand Software Launchpads */}
+          {prioritySolutions.length > 0 && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5 text-orange-400" />
+                  {lang === "hi" ? "शीर्ष 10 उच्च-मांग बिज़नेस सॉफ्टवेयर (Priority Top 10)" : "Top 10 High-Demand Business Launches"}
+                </span>
+                <span className="hidden sm:inline font-mono text-[11px] text-[var(--accent-primary)]">
+                  Setup + Monthly SaaS + Maintenance
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                {prioritySolutions.slice(0, 10).map((sol) => (
+                  <Link
+                    key={sol.id}
+                    to={`/solutions/${sol.slug}`}
+                    className="group orbitex-card p-4 rounded-2xl border border-[var(--border-subtle)] hover:border-[var(--border-accent)] hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-orange-500/15 text-orange-500 border border-orange-500/25">
+                        #{String(sol.priorityRank).padStart(2, "0")} Priority
+                      </span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] transition-colors" />
+                    </div>
+                    <div>
+                      <h3 className="font-display font-bold text-sm text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors line-clamp-1">
+                        {pickLang(sol, "name", lang)}
+                      </h3>
+                      <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 mt-0.5">
+                        {pickLang(sol, "tagline", lang)}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Highlighted Categories Strip (Preview of All 50 Categories) */}
+          {solutionCategories.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <span>{lang === "hi" ? "50 प्रमुख उद्योग श्रेणियाँ (प्रीव्यू)" : "Featured Categories Out of 50"}</span>
+                <Link to="/solutions" className="hover:underline text-[var(--accent-primary)] inline-flex items-center gap-1">
+                  <span>{lang === "hi" ? "सभी 50 कैटेगरी खोलें" : "View All 50 Categories"}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                {solutionCategories.slice(0, 12).map((cat) => (
+                  <Link
+                    key={cat.id}
+                    to={`/solutions?category=${cat.slug}`}
+                    className="group p-3 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-all flex items-center gap-2.5"
+                  >
+                    <div className="w-8 h-8 rounded-xl bg-[var(--bg-subtle)] flex items-center justify-center shrink-0 text-[var(--accent-primary)] group-hover:scale-105 transition-transform">
+                      <DynamicIcon name={cat.icon} className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-mono text-[var(--text-muted)]">
+                        #{String(cat.orderNo).padStart(2, "0")} · {cat._count?.solutions || 10} Apps
+                      </div>
+                      <div className="text-xs font-semibold text-[var(--text-primary)] truncate group-hover:text-[var(--accent-primary)]">
+                        {pickLang(cat, "name", lang)}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* 4. ASYMMETRICAL BENTO SERVICES SECTION (Crisp Contrast Editorial Band) */}
       <section className="py-20 lg:py-24 orbitex-light-band">

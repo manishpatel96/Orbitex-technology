@@ -23,9 +23,22 @@ export function DemoRequestModal() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState({ type: "", message: "" });
 
+  const customSolution = product?.isCatalogSolution ? product : null;
+  const activeProduct = customSolution
+    ? products.find((p) => p.slug === customSolution.relatedProductSlug) || null
+    : products.find((p) => p.slug === selectedSlug) || product;
+
   useEffect(() => {
     if (open) {
-      setSelectedSlug(product?.slug || products[0]?.slug || "");
+      if (product?.isCatalogSolution) {
+        setSelectedSlug(product.relatedProductSlug || "");
+        setForm((prev) => ({
+          ...prev,
+          businessType: product.categoryName || prev.businessType
+        }));
+      } else {
+        setSelectedSlug(product?.slug || products[0]?.slug || "");
+      }
       setResult({ type: "", message: "" });
     }
   }, [open, product, products]);
@@ -39,8 +52,6 @@ export function DemoRequestModal() {
     return () => window.removeEventListener("keydown", handleEsc);
   }, [open, closeDemoModal]);
 
-  const activeProduct = products.find((p) => p.slug === selectedSlug) || product;
-
   async function handleSubmit(e) {
     e.preventDefault();
     setSubmitting(true);
@@ -49,7 +60,9 @@ export function DemoRequestModal() {
       const { data } = await api.post("/api/public/demos", {
         ...form,
         productId: activeProduct?.id,
-        productSlug: activeProduct?.slug
+        productSlug: activeProduct?.slug,
+        solutionTitle: customSolution ? customSolution.nameEn : undefined,
+        solutionSlug: customSolution ? customSolution.slug : undefined
       });
       setResult({ type: "success", message: data.message });
       setForm({
@@ -107,22 +120,45 @@ export function DemoRequestModal() {
             <div className="grid md:grid-cols-5">
               {/* Interactive Preview Panel */}
               <div className="md:col-span-2 p-5 bg-[var(--bg-page)]/60 border-b md:border-b-0 md:border-r border-[var(--border-subtle)] space-y-4">
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--accent-primary)" }}>
-                    {lang === "hi" ? "सॉफ्टवेयर चुनें" : "Select Product"}
-                  </label>
-                  <select
-                    value={selectedSlug}
-                    onChange={(e) => setSelectedSlug(e.target.value)}
-                    className="mt-1.5 w-full px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-sm"
-                  >
-                    {products.map((p) => (
-                      <option key={p.id} value={p.slug}>
-                        {pickLang(p, "name", lang)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {customSolution ? (
+                  <div className="space-y-3">
+                    <div className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--accent-primary)" }}>
+                      {lang === "hi" ? "चयनित सॉफ्टवेयर समाधान" : "Selected Solution"}
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-accent)] space-y-1.5">
+                      <div className="font-display font-bold text-sm text-[var(--text-primary)]">
+                        {pickLang(customSolution, "name", lang)}
+                      </div>
+                      {customSolution.categoryName && (
+                        <div className="text-[11px] font-medium text-[var(--accent-primary)]">
+                          {customSolution.categoryName}
+                        </div>
+                      )}
+                      {customSolution.taglineEn && (
+                        <p className="text-xs text-[var(--text-secondary)]">
+                          {pickLang(customSolution, "tagline", lang)}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <label className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--accent-primary)" }}>
+                      {lang === "hi" ? "सॉफ्टवेयर चुनें" : "Select Product"}
+                    </label>
+                    <select
+                      value={selectedSlug}
+                      onChange={(e) => setSelectedSlug(e.target.value)}
+                      className="mt-1.5 w-full px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-sm"
+                    >
+                      {products.map((p) => (
+                        <option key={p.id} value={p.slug}>
+                          {pickLang(p, "name", lang)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 {activeProduct && (
                   <div className="space-y-3">

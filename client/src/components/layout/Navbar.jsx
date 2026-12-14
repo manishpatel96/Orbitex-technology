@@ -147,7 +147,9 @@ export function Navbar() {
                 Orbitex Enterprise Platform
               </span>
               <span className="text-slate-600">|</span>
-              <span className="text-slate-400">Websites · Custom SaaS · CRM Automation</span>
+              <Link to="/solutions" className="text-slate-300 hover:text-white transition-colors">
+                50+ Categories · 500+ Software Solutions
+              </Link>
             </div>
             <div className="flex items-center gap-4">
               <Link to="/contact?tab=audit" className="hover:text-white transition-colors">
@@ -169,7 +171,7 @@ export function Navbar() {
         <div className="border-b border-[var(--border-subtle)] orbitex-glass relative">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-[68px] flex items-center justify-between gap-2 sm:gap-3">
             <Link to="/" className="shrink-0 group" aria-label="Orbitex Technologies Home">
-              <OrbitexLogo />
+              <OrbitexLogo showSolutionsTag />
             </Link>
 
             <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-1 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
@@ -292,6 +294,7 @@ export function Navbar() {
 
               {/* Direct Destinations */}
               {[
+                { to: "/solutions", label: isHi ? "सॉल्यूशंस (500+)" : "Solutions", badge: "500+" },
                 { to: "/products", label: t("nav.products") },
                 { to: "/portfolio", label: t("nav.portfolio") },
                 { to: "/pricing", label: t("nav.pricing") }
@@ -301,14 +304,19 @@ export function Navbar() {
                   to={link.to}
                   onMouseEnter={() => setActiveMenu(null)}
                   className={({ isActive }) =>
-                    `px-3 py-1.5 rounded-xl text-xs xl:text-sm font-medium whitespace-nowrap transition-all ${
+                    `inline-flex items-center gap-1 px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-sm font-medium whitespace-nowrap transition-all ${
                       isActive
                         ? "btn-primary text-white shadow-sm"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`
                   }
                 >
-                  {link.label}
+                  <span>{link.label}</span>
+                  {link.badge && (
+                    <span className="hidden xl:inline-flex px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-orange-500/15 text-orange-500 border border-orange-500/25">
+                      {link.badge}
+                    </span>
+                  )}
                 </NavLink>
               ))}
             </nav>
@@ -685,10 +693,10 @@ export function Navbar() {
                       <div className="relative z-10 flex items-center gap-3">
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono text-sky-200">
                           <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
-                          12 SECTOR PLAYBOOKS
+                          50 CATEGORIES · 500+ SOLUTIONS · 12 PLAYBOOKS
                         </span>
                         <span className="text-[11px] font-mono uppercase tracking-widest text-sky-100/90">
-                          {isHi ? "जिन उद्योगों के लिए हम सॉफ्टवेयर बनाते हैं" : "INDUSTRIES WE SERVE"}
+                          {isHi ? "उद्योग व सॉफ्टवेयर सॉल्यूशंस" : "INDUSTRIES & SOFTWARE CATALOGUE"}
                         </span>
                       </div>
                       <div className="relative z-10 flex items-center gap-3">
@@ -697,7 +705,7 @@ export function Navbar() {
                           onClick={() => setActiveMenu(null)}
                           className="px-3.5 py-1.5 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white inline-flex items-center gap-1.5 backdrop-blur-md transition-all"
                         >
-                          <span>{isHi ? "सभी 12 उद्योग देखें" : "Explore All 12 Suites"}</span>
+                          <span>{isHi ? "सभी 500+ सॉल्यूशंस देखें" : "Explore All 500+ Solutions"}</span>
                           <ArrowRight className="w-3.5 h-3.5 text-orange-300" />
                         </Link>
                         <button
@@ -912,7 +920,7 @@ export function Navbar() {
                       {t("nav.services")}
                     </NavLink>
                     <NavLink to="/solutions" className="px-3 py-2.5 rounded-xl text-sm font-semibold bg-[var(--bg-subtle)] text-[var(--accent-secondary)]">
-                      {isHi ? "उद्योग समाधान" : "Industries"}
+                      {isHi ? "500+ सॉल्यूशंस" : "500+ Solutions"}
                     </NavLink>
                     <NavLink to="/products" className="px-3 py-2.5 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]">
                       {t("nav.products")}

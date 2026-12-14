@@ -1,4 +1,4 @@
-export function OrbitexLogo({ compact = false }) {
+export function OrbitexLogo({ compact = false, showSolutionsTag = false }) {
   return (
     <div className="inline-flex items-center gap-2 sm:gap-2.5 select-none">
       <div
@@ -22,9 +22,16 @@ export function OrbitexLogo({ compact = false }) {
         </svg>
       </div>
       <div className="leading-none">
-        <span className="font-display text-sm sm:text-base font-extrabold tracking-wider block text-[var(--text-primary)]">
-          ORBITEX
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="font-display text-sm sm:text-base font-extrabold tracking-wider block text-[var(--text-primary)]">
+            ORBITEX
+          </span>
+          {!compact && showSolutionsTag && (
+            <span className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold tracking-wide bg-orange-500/15 text-orange-500 border border-orange-500/30">
+              500+ Solutions
+            </span>
+          )}
+        </div>
         {!compact && (
           <span
             className="text-[9px] sm:text-[10px] font-bold tracking-[0.16em] sm:tracking-[0.22em] uppercase"

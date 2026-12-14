@@ -11,8 +11,11 @@ import {
   LayoutDashboard,
   Compass,
   Calculator,
-  Command
+  Command,
+  Layers,
+  Sparkles
 } from "lucide-react";
+import api from "../../lib/api";
 import { useApp } from "../../context/AppContext";
 import { pickLang } from "../../i18n";
 import { SERVICE_MEGA_COLUMNS, INDUSTRIES_MEGA_GRID } from "../../data/megaMenuData";
@@ -22,20 +25,49 @@ export function CommandPalette({ open, onClose }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [remoteSolutions, setRemoteSolutions] = useState([]);
 
   useEffect(() => {
     if (open) {
       setQuery("");
       setSelectedIdx(0);
+      setRemoteSolutions([]);
     }
   }, [open]);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (!open || q.length < 2) {
+      setRemoteSolutions([]);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      api
+        .get("/api/public/solutions", { params: { q, limit: 8 } })
+        .then((res) => {
+          const list = res.data?.data?.items || [];
+          setRemoteSolutions(
+            list.map((sol) => ({
+              group: lang === "hi" ? "500+ सॉफ्टवेयर कैटलॉग" : "500+ Software Directory",
+              label: pickLang(sol, "name", lang),
+              sub: `${sol.category ? pickLang(sol.category, "name", lang) : "Software"} · ${pickLang(sol, "tagline", lang)}`,
+              to: `/solutions/${sol.slug}`,
+              icon: Sparkles,
+              keywords: `${sol.nameEn} ${sol.nameHi} ${sol.slug} ${sol.taglineEn}`
+            }))
+          );
+        })
+        .catch(() => {});
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [query, open, lang]);
 
   const items = useMemo(() => {
     const list = [
       { group: "Quick Actions", label: lang === "hi" ? "ROI और समय बचत कैलकुलेटर" : "ROI & Savings Calculator", to: "/#growth-tools", icon: Calculator, keywords: "roi calculator savings estimator" },
       { group: "Quick Actions", label: lang === "hi" ? "मुफ़्त परामर्श कॉल बुक करें" : "Book a Free Consultation", to: "/contact?tab=meeting", icon: Compass, keywords: "meeting call consultation book contact" },
       { group: "Quick Actions", label: lang === "hi" ? "मुफ़्त बिज़नेस ऑडिट चलाएं" : "Run Free Business Audit", to: "/contact?tab=audit", icon: Compass, keywords: "audit assessment score digital readiness" },
-      { group: "Navigation", label: lang === "hi" ? "उद्योग समाधान" : "Industry Solutions", to: "/solutions", icon: Compass, keywords: "solutions industries restaurant salon garage coaching" },
+      { group: "Navigation", label: lang === "hi" ? "500+ सॉफ्टवेयर व 50 कैटेगरी हब" : "500+ Software Solutions Directory (50 Categories)", to: "/solutions", icon: Layers, keywords: "500 solutions directory categories catalog software" },
       { group: "Navigation", label: lang === "hi" ? "कीमतें व प्लान तुलना" : "Pricing & Comparison Matrix", to: "/pricing", icon: Compass, keywords: "pricing plans budget cost packages" },
       { group: "Navigation", label: lang === "hi" ? "हमारे बारे में और इंजीनियरिंग मानक" : "About Orbitex & Security Principles", to: "/about", icon: Compass, keywords: "about mission vision security principles" },
       { group: "Navigation", label: lang === "hi" ? "हमारी टीम" : "Leadership & Engineering Team", to: "/team", icon: Compass, keywords: "team members leadership engineers" },
@@ -100,9 +132,32 @@ export function CommandPalette({ open, onClose }) {
       });
     }
 
+    for (const sol of bootstrap.prioritySolutions || []) {
+      list.push({
+        group: "Top Priority Software",
+        label: pickLang(sol, "name", lang),
+        sub: `#${sol.priorityRank} Priority · ${sol.category ? pickLang(sol.category, "name", lang) : ""}`,
+        to: `/solutions/${sol.slug}`,
+        icon: Sparkles,
+        keywords: `${sol.nameEn} ${sol.nameHi} ${sol.slug} priority software`
+      });
+    }
+
+    for (const cat of bootstrap.solutionCategories || []) {
+      list.push({
+        group: "50 Solution Categories",
+        label: `${String(cat.orderNo).padStart(2, "0")}. ${pickLang(cat, "name", lang)}`,
+        sub: `${cat._count?.solutions || 10} Software Systems`,
+        to: `/solutions?category=${cat.slug}`,
+        icon: Layers,
+        keywords: `${cat.nameEn} ${cat.nameHi} ${cat.slug} category software`
+      });
+    }
+
     if (user) {
       list.push(
         { group: "Admin & CRM Console", label: "Executive Command Overview", to: "/admin", icon: LayoutDashboard, keywords: "admin dashboard kpi telemetry" },
+        { group: "Admin & CRM Console", label: "500+ Solutions & Categories Manager", to: "/admin/solutions", icon: Layers, keywords: "admin solutions 500 categories crud" },
         { group: "Admin & CRM Console", label: "Leads & CRM Pipeline (Board / Table)", to: "/admin/leads", icon: LayoutDashboard, keywords: "crm leads kanban pipeline csv" },
         { group: "Admin & CRM Console", label: "Inquiries, Demos & Audits", to: "/admin/customers", icon: LayoutDashboard, keywords: "inquiries demos audits customers" },
         { group: "Admin & CRM Console", label: "Consultation Meetings", to: "/admin/meetings", icon: LayoutDashboard, keywords: "meetings calendar calls" },
@@ -125,16 +180,17 @@ export function CommandPalette({ open, onClose }) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items.slice(0, 10);
-    return items
-      .filter(
-        (item) =>
-          item.label.toLowerCase().includes(q) ||
-          item.group.toLowerCase().includes(q) ||
-          (item.sub && item.sub.toLowerCase().includes(q)) ||
-          item.keywords.toLowerCase().includes(q)
-      )
-      .slice(0, 12);
-  }, [items, query]);
+    const localMatches = items.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.group.toLowerCase().includes(q) ||
+        (item.sub && item.sub.toLowerCase().includes(q)) ||
+        item.keywords.toLowerCase().includes(q)
+    );
+    const seen = new Set(remoteSolutions.map((r) => r.to));
+    const combined = [...remoteSolutions, ...localMatches.filter((m) => !seen.has(m.to))];
+    return combined.slice(0, 14);
+  }, [items, query, remoteSolutions]);
 
   useEffect(() => {
     setSelectedIdx(0);

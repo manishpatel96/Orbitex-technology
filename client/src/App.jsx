@@ -37,6 +37,7 @@ const AdminMeetingsPage = lazy(() => import("./pages/admin/AdminMeetingsPage").t
 const AdminServicesPage = lazy(() => import("./pages/admin/AdminCatalogPages").then((m) => ({ default: m.AdminServicesPage })));
 const AdminProductsPage = lazy(() => import("./pages/admin/AdminCatalogPages").then((m) => ({ default: m.AdminProductsPage })));
 const AdminPortfolioPage = lazy(() => import("./pages/admin/AdminCatalogPages").then((m) => ({ default: m.AdminPortfolioPage })));
+const AdminSolutionsPage = lazy(() => import("./pages/admin/AdminSolutionsPage").then((m) => ({ default: m.AdminSolutionsPage })));
 const AdminCmsPage = lazy(() => import("./pages/admin/AdminContentPages").then((m) => ({ default: m.AdminCmsPage })));
 const AdminBlogPage = lazy(() => import("./pages/admin/AdminContentPages").then((m) => ({ default: m.AdminBlogPage })));
 const AdminInternshipsPage = lazy(() => import("./pages/admin/AdminContentPages").then((m) => ({ default: m.AdminInternshipsPage })));
@@ -127,6 +128,7 @@ export default function App() {
                 <Route path="leads" element={<AdminLeadsPage />} />
                 <Route path="customers" element={<AdminCustomersPage />} />
                 <Route path="meetings" element={<AdminMeetingsPage />} />
+                <Route path="solutions" element={<AdminSolutionsPage />} />
                 <Route path="services" element={<AdminServicesPage />} />
                 <Route path="products" element={<AdminProductsPage />} />
                 <Route path="portfolio" element={<AdminPortfolioPage />} />
