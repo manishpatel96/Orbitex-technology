@@ -219,6 +219,7 @@ export function OrbitexAssistant() {
   const [isTyping, setIsTyping] = useState(false);
   const [contextTopic, setContextTopic] = useState(null);
   const [showCallbackForm, setShowCallbackForm] = useState(false);
+  const [showQuickMenu, setShowQuickMenu] = useState(false);
   const [leadName, setLeadName] = useState("");
   const [leadPhone, setLeadPhone] = useState("");
   const [leadSent, setLeadSent] = useState(false);
@@ -228,13 +229,14 @@ export function OrbitexAssistant() {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, open, showCallbackForm, isTyping]);
+  }, [messages, open, showCallbackForm, showQuickMenu, isTyping]);
 
   const sendMessage = async (text) => {
     const trimmed = text.trim();
     if (!trimmed || isTyping) return;
     setMessages((prev) => [...prev, { from: "user", text: trimmed, id: Date.now() }]);
     setInput("");
+    setShowQuickMenu(false);
     setIsTyping(true);
 
     try {
@@ -294,10 +296,11 @@ export function OrbitexAssistant() {
   };
 
   const handleQuickAction = (action) => {
+    setShowQuickMenu(false);
     if (action.type === "faq") {
       sendMessage(action.q);
     } else if (action.type === "demo") {
-      openDemoModal({ name: "Orbitex SaaS Platform", category: "Enterprise Suite" });
+      openDemoModal(bootstrap?.products?.[0] || null);
     } else if (action.type === "callback") {
       setLeadSent(false);
       setShowCallbackForm((v) => !v);
@@ -351,6 +354,7 @@ export function OrbitexAssistant() {
     setMessages([]);
     setContextTopic(null);
     setShowCallbackForm(false);
+    setShowQuickMenu(false);
     setLeadSent(false);
     setIsTyping(false);
   };
@@ -455,40 +459,42 @@ export function OrbitexAssistant() {
                   ))}
                 </div>
 
-                {/* Hero Standing 3D Mascot + Greeting Bubble Strip */}
-                <div className="relative z-10 flex items-start justify-between gap-2 pt-0.5">
-                  <div className="flex items-start gap-2 flex-1 min-w-0 pt-2">
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-50 to-white border border-blue-100 shadow-sm flex items-center justify-center shrink-0">
-                      <OrbitexRobotMascot variant="head" size="xs" thinking={isTyping} />
+                {/* Hero Standing 3D Mascot + Greeting Bubble Strip (Welcome Screen Only) */}
+                {messages.length === 0 && (
+                  <div className="relative z-10 flex items-start justify-between gap-2 pt-0.5">
+                    <div className="flex items-start gap-2 flex-1 min-w-0 pt-2">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-50 to-white border border-blue-100 shadow-sm flex items-center justify-center shrink-0">
+                        <OrbitexRobotMascot variant="head" size="xs" thinking={isTyping} />
+                      </div>
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-[12.5px] leading-snug text-slate-600 border border-slate-200/80 shadow-[0_10px_28px_rgba(11,34,80,0.08)]"
+                      >
+                        <p className="font-semibold text-slate-800 flex items-center gap-1">
+                          <span>{lang === "hi" ? "नमस्ते! मैं " : "Hi! I am "}</span>
+                          <span className="text-[#0b2358] font-bold">Orbitex AI.</span>
+                          <span aria-hidden="true">👋</span>
+                        </p>
+                        <p className="mt-1 text-[11.5px] text-slate-600">
+                          {lang === "hi"
+                            ? "हमारे 500+ सॉफ्टवेयर, SaaS डेमो, प्राइसिंग या कंसल्टेशन के बारे में पूछें।"
+                            : "Ask about our 500+ software solutions, SaaS demos, pricing, or consultation."}
+                        </p>
+                      </motion.div>
                     </div>
-                    <motion.div
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-[12.5px] leading-snug text-slate-600 border border-slate-200/80 shadow-[0_10px_28px_rgba(11,34,80,0.08)]"
-                    >
-                      <p className="font-semibold text-slate-800 flex items-center gap-1">
-                        <span>{lang === "hi" ? "नमस्ते! मैं " : "Hi! I am "}</span>
-                        <span className="text-[#0b2358] font-bold">Orbitex AI.</span>
-                        <span aria-hidden="true">👋</span>
-                      </p>
-                      <p className="mt-1 text-[11.5px] text-slate-600">
-                        {lang === "hi"
-                          ? "हमारी वेबसाइट्स, SaaS डेमो, प्राइसिंग या कंसल्टेशन के बारे में पूछें।"
-                          : "Ask about our websites, SaaS demos, pricing, or book a consultation."}
-                      </p>
-                    </motion.div>
-                  </div>
 
-                  {/* Full 3D Waving Mascot Standing Beside Bubble */}
-                  <div className="hidden min-[380px]:flex w-[88px] sm:w-[106px] h-[94px] sm:h-[106px] -mt-2 -mr-1 shrink-0 items-end justify-center">
-                    <OrbitexRobotMascot
-                      variant="full"
-                      size="md"
-                      waving={!isTyping}
-                      thinking={isTyping}
-                    />
+                    {/* Full 3D Waving Mascot Standing Beside Bubble */}
+                    <div className="hidden min-[380px]:flex w-[88px] sm:w-[106px] h-[94px] sm:h-[106px] -mt-2 -mr-1 shrink-0 items-end justify-center">
+                      <OrbitexRobotMascot
+                        variant="full"
+                        size="md"
+                        waving={!isTyping}
+                        thinking={isTyping}
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Live Conversation Stream */}
                 {messages.length > 0 && (
@@ -658,38 +664,68 @@ export function OrbitexAssistant() {
                   </motion.form>
                 )}
 
-                {/* 2-Column Clean Quick Action Pills */}
-                <div className="relative z-10 grid grid-cols-1 min-[400px]:grid-cols-2 gap-2 pt-1">
-                  {actions.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <motion.button
-                        key={item.label}
-                        type="button"
-                        whileHover={{ y: -1.5 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={() => handleQuickAction(item)}
-                        className="group flex items-center gap-2 px-2.5 py-2 rounded-full bg-white hover:bg-gradient-to-r hover:from-blue-50/90 hover:to-orange-50/75 border border-slate-200/90 hover:border-blue-300 shadow-[0_4px_14px_rgba(11,34,80,0.06)] transition-all text-left"
-                      >
-                        <span
-                          className={`w-7 h-7 rounded-full ${item.badgeBg} text-white shrink-0 flex items-center justify-center shadow-sm`}
+                {/* 2-Column Clean Quick Action Pills (Initial screen OR toggled open) */}
+                {(messages.length === 0 || showQuickMenu) && !showCallbackForm && (
+                  <div className="relative z-10 grid grid-cols-1 min-[400px]:grid-cols-2 gap-2 pt-1">
+                    {actions.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <motion.button
+                          key={item.label}
+                          type="button"
+                          whileHover={{ y: -1.5 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => handleQuickAction(item)}
+                          className="group flex items-center gap-2 px-2.5 py-2 rounded-full bg-white hover:bg-gradient-to-r hover:from-blue-50/90 hover:to-orange-50/75 border border-slate-200/90 hover:border-blue-300 shadow-[0_4px_14px_rgba(11,34,80,0.06)] transition-all text-left"
                         >
-                          <Icon className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="flex-1 min-w-0 text-[11px] font-semibold text-slate-700 group-hover:text-[#0b2358] leading-tight line-clamp-2">
-                          {item.label}
-                        </span>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 shrink-0 transition-transform group-hover:translate-x-0.5" />
-                      </motion.button>
-                    );
-                  })}
-                </div>
+                          <span
+                            className={`w-7 h-7 rounded-full ${item.badgeBg} text-white shrink-0 flex items-center justify-center shadow-sm`}
+                          >
+                            <Icon className="w-3.5 h-3.5" />
+                          </span>
+                          <span className="flex-1 min-w-0 text-[11px] font-semibold text-slate-700 group-hover:text-[#0b2358] leading-tight line-clamp-2">
+                            {item.label}
+                          </span>
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                )}
 
                 <div ref={endRef} />
               </div>
 
-              {/* Clean Pill Composer + Corporate Brand Motto */}
-              <div className="bg-[#f4f7fe] px-3.5 pt-2 pb-3 border-t border-slate-200/75 space-y-2.5">
+              {/* Clean Pill Composer + Quick Menu Toggle (when chatting) + Corporate Motto */}
+              <div className="bg-[#f4f7fe] px-3.5 pt-2 pb-3 border-t border-slate-200/75 space-y-2">
+                {messages.length > 0 && (
+                  <div className="flex items-center justify-between gap-2 px-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowQuickMenu((v) => !v)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-blue-50 border border-slate-200 text-[10.5px] font-semibold text-slate-600 hover:text-[#1d4ed8] transition-colors shadow-2xs"
+                    >
+                      <ChevronUp className={`w-3 h-3 transition-transform ${showQuickMenu ? "rotate-180" : ""}`} />
+                      <span>
+                        {showQuickMenu
+                          ? lang === "hi"
+                            ? "क्विक मेनू छिपाएं"
+                            : "Hide Quick Actions"
+                          : lang === "hi"
+                            ? "क्विक मेनू खोलें"
+                            : "Quick Actions"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resetChat}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[10.5px] font-medium text-slate-500 hover:text-slate-800 transition-colors"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>{lang === "hi" ? "नई चैट" : "New Chat"}</span>
+                    </button>
+                  </div>
+                )}
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
