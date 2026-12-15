@@ -211,6 +211,7 @@ async function seed() {
           bioEn: "Leads product architecture, scalable full-stack engineering, and SMB digital transformation across Orbitex Technologies' 500+ software solutions and ready SaaS platforms.",
           bioHi: "ऑर्बिटेक्स टेक्नोलॉजीज में प्रोडक्ट आर्किटेक्चर, स्केलेबल फुल-स्टैक इंजीनियरिंग और 500+ सॉफ्टवेयर सॉल्यूशंस के माध्यम से व्यावसायिक डिजिटलीकरण का नेतृत्व करते हैं।",
           expertise: "System Architecture · Node.js · React · MySQL · SaaS Design · Business Automation",
+          avatarUrl: "/images/founder-manish-patel.jpg",
           sortOrder: 1
         },
         {

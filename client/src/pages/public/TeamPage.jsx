@@ -123,17 +123,9 @@ export function TeamPage() {
                       <div className="flex items-center gap-4">
                         <div className="relative w-20 h-20 rounded-2xl p-[2px] bg-gradient-to-br from-sky-400 via-blue-500 to-orange-500 shrink-0 shadow-xl">
                           <div className="w-full h-full rounded-[14px] bg-[#07183b] flex items-center justify-center overflow-hidden">
-                            {founder.avatarUrl ? (
-                              <img
-                                src={resolveUploadUrl(founder.avatarUrl)}
-                                alt={founder.name}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <span className="font-display font-extrabold text-xl tracking-wider text-white">
-                                {getInitials(founder.name, 3)}
-                              </span>
-                            )}
+                            <span className="font-display font-extrabold text-xl tracking-wider text-white">
+                              {getInitials(founder.name, 3)}
+                            </span>
                           </div>
                           <span
                             className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-emerald-500 border-2 border-[#081a42] flex items-center justify-center shadow-md"
@@ -154,6 +146,26 @@ export function TeamPage() {
                             <MapPin className="w-3.5 h-3.5 text-sky-300 shrink-0" />
                             <span>Orbitex Technologies · India</span>
                           </p>
+                        </div>
+                      </div>
+                      {/* Framed Founder Visual Showcase */}
+                      <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-[#04102b] aspect-[16/10] shadow-xl group">
+                        <img
+                          src={resolveUploadUrl(founder.avatarUrl) || "/images/founder-manish-patel.jpg"}
+                          alt={`${founder.name} — ${pickLang(founder, "role", lang)}`}
+                          className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                          onError={(e) => {
+                            e.currentTarget.src = "/images/founder-manish-patel.jpg";
+                          }}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#051231]/85 via-transparent to-transparent" />
+                        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-medium text-sky-100 truncate">
+                            {isHi ? "सिस्टम आर्किटेक्चर एवं प्रोडक्ट स्टूडियो" : "Systems Architecture & SaaS Studio"}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] font-mono text-orange-300 shrink-0">
+                            Orbitex Lead
+                          </span>
                         </div>
                       </div>
                     </div>

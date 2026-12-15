@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Edit3, X, CheckCircle2 } from "lucide-react";
-import api from "../../lib/api";
+import { Plus, Trash2, Edit3, X, CheckCircle2, Upload } from "lucide-react";
+import api, { resolveUploadUrl } from "../../lib/api";
 import { useToast } from "../../context/ToastContext";
 
 // ---------- CMS Pages, Pricing & Team Manager ----------
@@ -11,6 +11,7 @@ export function AdminCmsPage() {
   const [team, setTeam] = useState([]);
   const [savedId, setSavedId] = useState(null);
   const [editingMember, setEditingMember] = useState(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   async function load() {
     try {
@@ -63,6 +64,31 @@ export function AdminCmsPage() {
     }
   }
 
+  async function handleMemberAvatarUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAvatar(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("folder", "team");
+      fd.append("altText", editingMember?.name || file.name);
+      const res = await api.post("/api/admin/media", fd, {
+        headers: { "Content-Type": "multipart/form-data" }
+      });
+      const url = res.data?.data?.url;
+      if (url) {
+        setEditingMember((prev) => ({ ...prev, avatarUrl: url }));
+        toast.success("Member portrait uploaded");
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Avatar upload failed");
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = "";
+    }
+  }
+
   async function saveMember(e) {
     e.preventDefault();
     try {
@@ -73,6 +99,7 @@ export function AdminCmsPage() {
         bioEn: editingMember.bioEn,
         bioHi: editingMember.bioHi,
         expertise: editingMember.expertise,
+        avatarUrl: editingMember.avatarUrl || null,
         linkedinUrl: editingMember.linkedinUrl || null,
         githubUrl: editingMember.githubUrl || null,
         isActive: Boolean(editingMember.isActive)
@@ -273,6 +300,7 @@ export function AdminCmsPage() {
                 bioEn: "",
                 bioHi: "",
                 expertise: "",
+                avatarUrl: "",
                 linkedinUrl: "",
                 githubUrl: "",
                 isActive: true
@@ -320,6 +348,31 @@ export function AdminCmsPage() {
               <input required placeholder="Role (HI)" value={editingMember.roleHi} onChange={(e) => setEditingMember({ ...editingMember, roleHi: e.target.value })} className="px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)]" />
               <input placeholder="LinkedIn URL (optional)" value={editingMember.linkedinUrl || ""} onChange={(e) => setEditingMember({ ...editingMember, linkedinUrl: e.target.value })} className="px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)]" />
               <input placeholder="GitHub URL (optional)" value={editingMember.githubUrl || ""} onChange={(e) => setEditingMember({ ...editingMember, githubUrl: e.target.value })} className="px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)]" />
+            </div>
+            <div className="p-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  {editingMember.avatarUrl && (
+                    <img
+                      src={resolveUploadUrl(editingMember.avatarUrl)}
+                      alt={editingMember.name}
+                      className="w-10 h-10 rounded-lg object-cover object-top border border-[var(--border-accent)]"
+                    />
+                  )}
+                  <span className="font-semibold">Member / Founder Photo URL</span>
+                </div>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg btn-secondary cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadingAvatar ? "Uploading..." : "Upload Photo"}</span>
+                  <input type="file" accept="image/*" className="hidden" onChange={handleMemberAvatarUpload} />
+                </label>
+              </div>
+              <input
+                placeholder="/images/founder-manish-patel.jpg"
+                value={editingMember.avatarUrl || ""}
+                onChange={(e) => setEditingMember({ ...editingMember, avatarUrl: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)]"
+              />
             </div>
             <textarea required rows={2} placeholder="Bio (EN)" value={editingMember.bioEn} onChange={(e) => setEditingMember({ ...editingMember, bioEn: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)] text-xs" />
             <textarea required rows={2} placeholder="Bio (HI)" value={editingMember.bioHi} onChange={(e) => setEditingMember({ ...editingMember, bioHi: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)] text-xs" />

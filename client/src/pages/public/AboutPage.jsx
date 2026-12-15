@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShieldCheck, Target, Compass, Cpu, ArrowRight, Layers, Lock, Database, CheckCircle2 } from "lucide-react";
+import api, { resolveUploadUrl } from "../../lib/api";
 import { useApp } from "../../context/AppContext";
 import { Reveal, SpotlightCard } from "../../components/common/MotionPrimitives";
 import { PageHeroBanner } from "../../components/common/PageHeroBanner";
@@ -7,6 +9,21 @@ import { PageHeroBanner } from "../../components/common/PageHeroBanner";
 export function AboutPage() {
   const { lang } = useApp();
   const isHi = lang === "hi";
+  const [founder, setFounder] = useState(null);
+
+  useEffect(() => {
+    api
+      .get("/api/public/team")
+      .then(({ data }) => {
+        const list = data?.data || [];
+        const match = list.find((m) => /founder/i.test(m.roleEn || "") || m.sortOrder === 1) || list[0] || null;
+        setFounder(match);
+      })
+      .catch(() => {});
+  }, []);
+
+  const founderName = founder?.name || "Manish Kumar Patel";
+  const founderImg = resolveUploadUrl(founder?.avatarUrl) || "/images/founder-manish-patel.jpg";
 
   const standards = [
     { icon: Database, title: "Relational Integrity", desc: "Normalized MySQL schemas managed via Prisma ORM with explicit foreign keys and indexed queries." },
@@ -93,14 +110,23 @@ export function AboutPage() {
         <section className="rounded-3xl p-[1.5px] bg-gradient-to-br from-blue-500/40 via-sky-300/25 to-orange-500/40 shadow-lg">
           <div className="rounded-[22.5px] bg-[var(--bg-elevated)] p-6 sm:p-9 grid lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-4 flex items-center gap-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#061539] via-[#0b2358] to-[#1d4ed8] text-white border border-blue-400/30 flex items-center justify-center font-display font-extrabold text-xl shrink-0 shadow-md">
-                MKP
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl p-[2px] bg-gradient-to-br from-blue-500 via-sky-400 to-orange-500 shrink-0 shadow-lg">
+                <div className="w-full h-full rounded-[14px] overflow-hidden bg-[#061539]">
+                  <img
+                    src={founderImg}
+                    alt={`${founderName} — Orbitex Founder`}
+                    className="w-full h-full object-cover object-top"
+                    onError={(e) => {
+                      e.currentTarget.src = "/images/founder-manish-patel.jpg";
+                    }}
+                  />
+                </div>
               </div>
               <div>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider orbitex-pill-accent mb-1">
                   {isHi ? "संस्थापक" : "Founder"}
                 </span>
-                <h2 className="font-display text-xl sm:text-2xl font-bold">Manish Kumar Patel</h2>
+                <h2 className="font-display text-xl sm:text-2xl font-bold">{founderName}</h2>
                 <p className="text-xs font-semibold orbitex-text-accent">
                   {isHi ? "संस्थापक एवं प्रमुख सिस्टम आर्किटेक्ट" : "Founder & Principal Systems Architect"}
                 </p>
