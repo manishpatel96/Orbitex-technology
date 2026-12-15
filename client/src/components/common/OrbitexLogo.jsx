@@ -1,8 +1,10 @@
-export function OrbitexLogo({ compact = false, showSolutionsTag = false }) {
+export function OrbitexLogo({ compact = false, showSolutionsTag = false, inverted = false }) {
   return (
     <div className="inline-flex items-center gap-2 sm:gap-2.5 select-none">
       <div
-        className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#07183b] border border-blue-500/25 shadow-md transition-transform duration-300 group-hover:scale-105 shrink-0"
+        className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow-md transition-transform duration-300 group-hover:scale-105 shrink-0 ${
+          inverted ? "bg-[#0b2358] border border-white/20" : "bg-[#07183b] border border-blue-500/25"
+        }`}
       >
         <svg viewBox="0 0 36 36" className="w-5 h-5 sm:w-6 sm:h-6" fill="none">
           {/* Split Corporate Blue + Orange Orbital Ring Emblem */}
@@ -23,7 +25,11 @@ export function OrbitexLogo({ compact = false, showSolutionsTag = false }) {
       </div>
       <div className="leading-none">
         <div className="flex items-center gap-1.5">
-          <span className="font-display text-sm sm:text-base font-extrabold tracking-wider block text-[var(--text-primary)]">
+          <span
+            className={`font-display text-sm sm:text-base font-extrabold tracking-wider block ${
+              inverted ? "text-white" : "text-[var(--text-primary)]"
+            }`}
+          >
             ORBITEX
           </span>
           {!compact && showSolutionsTag && (

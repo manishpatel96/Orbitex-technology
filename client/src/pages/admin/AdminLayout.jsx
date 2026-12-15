@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate, Outlet, NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -84,6 +84,11 @@ export function AdminLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const mainScrollRef = useRef(null);
+
+  useEffect(() => {
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  }, [pathname]);
 
   useEffect(() => {
     function handleEsc(e) {
@@ -123,7 +128,7 @@ export function AdminLayout() {
     .join("");
 
   return (
-    <div className="min-h-screen flex bg-[var(--bg-page)] text-[var(--text-primary)]">
+    <div className="h-[100dvh] w-full overflow-hidden flex bg-[var(--bg-page)] text-[var(--text-primary)]">
       {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
         <div
@@ -132,36 +137,36 @@ export function AdminLayout() {
         />
       )}
 
-      {/* Sidebar */}
+      {/* Fixed Independent Corporate Navy Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[min(17.5rem,85vw)] lg:w-68 border-r border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-[min(17.5rem,85vw)] lg:w-68 h-full border-r border-white/10 bg-gradient-to-b from-[#051231] via-[#081b48] to-[#0c255e] text-white flex flex-col shrink-0 shadow-2xl transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="h-16 px-5 border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
+        <div className="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0 bg-[#040e27]/45">
           <Link to="/admin" className="flex items-center gap-2">
-            <OrbitexLogo compact />
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono uppercase orbitex-pill-accent">
+            <OrbitexLogo compact inverted />
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono uppercase bg-blue-500/20 text-sky-200 border border-sky-400/35">
               CRM
             </span>
           </Link>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg hover:bg-[var(--bg-subtle)]"
+            className="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
             aria-label="Close sidebar"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5 scrollbar-thin">
           {NAV_GROUPS.map((group) => {
             const visibleItems = group.items.filter((item) => userHasAnyPerm(user, item.perms));
             if (visibleItems.length === 0) return null;
             return (
               <div key={group.group} className="space-y-1">
-                <div className="px-3 text-[10px] font-mono uppercase tracking-widest text-[var(--text-muted)]">
+                <div className="px-3 text-[10px] font-mono uppercase tracking-widest text-sky-300/65 font-semibold">
                   {group.group}
                 </div>
                 {visibleItems.map((item) => {
@@ -173,15 +178,28 @@ export function AdminLayout() {
                       end={item.end}
                       onClick={() => setSidebarOpen(false)}
                       className={({ isActive }) =>
-                        `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-[13px] font-medium transition-colors ${
+                        `group flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-[13px] font-medium transition-all ${
                           isActive
-                            ? "orbitex-accent-panel orbitex-text-accent font-semibold"
-                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] border border-transparent"
+                            ? "bg-gradient-to-r from-blue-600/95 via-blue-500/85 to-indigo-500/80 text-white font-semibold border border-sky-400/40 shadow-md shadow-blue-950/50"
+                            : "text-slate-300 hover:text-white hover:bg-white/[0.08] border border-transparent"
                         }`
                       }
                     >
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span className="truncate">{item.label}</span>
+                      {({ isActive }) => (
+                        <>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <Icon
+                              className={`w-4 h-4 shrink-0 ${
+                                isActive ? "text-orange-300" : "text-sky-300/75 group-hover:text-sky-200"
+                              }`}
+                            />
+                            <span className="truncate">{item.label}</span>
+                          </div>
+                          {isActive && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-orange-400 shrink-0 shadow-[0_0_8px_rgba(251,146,60,0.8)]" />
+                          )}
+                        </>
+                      )}
                     </NavLink>
                   );
                 })}
@@ -190,23 +208,23 @@ export function AdminLayout() {
           })}
         </nav>
 
-        <div className="p-3 border-t border-[var(--border-subtle)] space-y-2 shrink-0">
-          <div className="px-3 py-2.5 rounded-xl bg-[var(--bg-subtle)] flex items-center gap-2.5">
+        <div className="p-3 border-t border-white/10 space-y-2 shrink-0 bg-[#040e27]/45">
+          <div className="px-3 py-2.5 rounded-xl bg-white/[0.07] border border-white/10 flex items-center gap-2.5">
             <div
-              className="w-8 h-8 rounded-lg text-white font-display font-bold text-xs flex items-center justify-center shrink-0 shadow-sm"
+              className="w-8 h-8 rounded-lg text-white font-display font-bold text-xs flex items-center justify-center shrink-0 shadow-sm border border-white/15"
               style={{ background: "var(--btn-grad)" }}
             >
               {initials}
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-semibold truncate">{user.name}</div>
-              <div className="text-[11px] font-mono orbitex-text-accent truncate">{user.roleLabel || user.role}</div>
+              <div className="text-xs font-semibold text-white truncate">{user.name}</div>
+              <div className="text-[11px] font-mono text-orange-300 truncate">{user.roleLabel || user.role}</div>
             </div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:text-rose-200 hover:bg-rose-500/15 transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>
@@ -214,9 +232,9 @@ export function AdminLayout() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 px-4 sm:px-6 border-b border-[var(--border-subtle)] orbitex-glass flex items-center justify-between gap-4 sticky top-0 z-20">
+      {/* Main Content Area (Independent Vertical Viewport) */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        <header className="h-16 px-4 sm:px-6 border-b border-[var(--border-subtle)] orbitex-glass flex items-center justify-between gap-4 shrink-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -273,9 +291,11 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          <Outlet />
-        </main>
+        <div ref={mainScrollRef} className="flex-1 overflow-y-auto">
+          <main className="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+            <Outlet />
+          </main>
+        </div>
       </div>
     </div>
   );
