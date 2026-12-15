@@ -76,7 +76,7 @@ export function TeamPage() {
         badgeRight="Founder · Architecture · Delivery"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-9">
         {loading ? (
           <div className="space-y-6">
             <div className="h-72 rounded-3xl orbitex-card animate-pulse" />
@@ -96,22 +96,22 @@ export function TeamPage() {
                 transition={{ duration: 0.45 }}
                 className="rounded-3xl p-[1.5px] bg-gradient-to-br from-blue-500/45 via-sky-300/30 to-orange-500/45 shadow-[0_24px_70px_-18px_rgba(6,21,57,0.28)]"
               >
-                <div className="rounded-[22.5px] overflow-hidden bg-[var(--bg-elevated)] grid lg:grid-cols-12">
+                <div className="rounded-[22.5px] overflow-hidden bg-[var(--bg-elevated)] grid lg:grid-cols-12 items-stretch">
                   {/* Left Dark-Navy Executive Identity Column */}
-                  <div className="lg:col-span-5 relative overflow-hidden p-7 sm:p-9 bg-gradient-to-br from-[#061539] via-[#0b2358] to-[#12367c] text-white flex flex-col justify-between gap-6">
+                  <div className="lg:col-span-5 relative overflow-hidden p-5 sm:p-6 bg-gradient-to-br from-[#061539] via-[#0b2358] to-[#12367c] text-white flex flex-col justify-between gap-4">
                     <svg
                       viewBox="0 0 220 220"
-                      className="pointer-events-none absolute -bottom-16 -right-16 w-56 h-56 opacity-15"
+                      className="pointer-events-none absolute -bottom-16 -right-16 w-48 h-48 opacity-15"
                       aria-hidden="true"
                     >
                       <circle cx="110" cy="110" r="88" stroke="#3B82F6" strokeWidth="14" fill="none" strokeDasharray="190 120" />
                       <circle cx="110" cy="110" r="62" stroke="#F97316" strokeWidth="10" fill="none" strokeDasharray="140 90" />
                     </svg>
 
-                    <div className="relative z-10 space-y-5">
+                    <div className="relative z-10 space-y-3.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-sky-200">
-                          <Sparkles className="w-3.5 h-3.5 text-orange-400" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10.5px] font-semibold text-sky-200">
+                          <Sparkles className="w-3 h-3 text-orange-400" />
                           <span>{isHi ? "संस्थापक प्रोफ़ाइल" : "Founder Spotlight"}</span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10.5px] font-medium text-emerald-300">
@@ -120,36 +120,37 @@ export function TeamPage() {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-4">
-                        <div className="relative w-20 h-20 rounded-2xl p-[2px] bg-gradient-to-br from-sky-400 via-blue-500 to-orange-500 shrink-0 shadow-xl">
+                      <div className="flex items-center gap-3.5">
+                        <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-[2px] bg-gradient-to-br from-sky-400 via-blue-500 to-orange-500 shrink-0 shadow-lg">
                           <div className="w-full h-full rounded-[14px] bg-[#07183b] flex items-center justify-center overflow-hidden">
-                            <span className="font-display font-extrabold text-xl tracking-wider text-white">
+                            <span className="font-display font-extrabold text-base sm:text-lg tracking-wider text-white">
                               {getInitials(founder.name, 3)}
                             </span>
                           </div>
                           <span
-                            className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-emerald-500 border-2 border-[#081a42] flex items-center justify-center shadow-md"
+                            className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[#081a42] flex items-center justify-center shadow-md"
                             title="Verified Systems Architect"
                           >
-                            <ShieldCheck className="w-3.5 h-3.5 text-white" />
+                            <ShieldCheck className="w-3 h-3 text-white" />
                           </span>
                         </div>
 
                         <div className="min-w-0">
-                          <h2 className="font-display font-extrabold text-2xl sm:text-[26px] leading-tight text-white">
+                          <h2 className="font-display font-extrabold text-xl sm:text-2xl leading-tight text-white">
                             {founder.name}
                           </h2>
-                          <p className="text-xs sm:text-sm font-semibold text-orange-300 mt-1">
+                          <p className="text-xs font-semibold text-orange-300 mt-0.5">
                             {pickLang(founder, "role", lang)}
                           </p>
-                          <p className="inline-flex items-center gap-1.5 text-[11.5px] text-sky-200/85 mt-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                          <p className="inline-flex items-center gap-1 text-[11px] text-sky-200/85 mt-1">
+                            <MapPin className="w-3 h-3 text-sky-300 shrink-0" />
                             <span>Orbitex Technologies · India</span>
                           </p>
                         </div>
                       </div>
+
                       {/* Framed Founder Visual Showcase */}
-                      <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-[#04102b] aspect-[16/10] shadow-xl group">
+                      <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-[#04102b] aspect-[16/9] shadow-xl group">
                         <img
                           src={resolveUploadUrl(founder.avatarUrl) || "/images/founder-manish-patel.jpg"}
                           alt={`${founder.name} — ${pickLang(founder, "role", lang)}`}
@@ -159,7 +160,7 @@ export function TeamPage() {
                           }}
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#051231]/85 via-transparent to-transparent" />
-                        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
                           <span className="text-[11px] font-medium text-sky-100 truncate">
                             {isHi ? "सिस्टम आर्किटेक्चर एवं प्रोडक्ट स्टूडियो" : "Systems Architecture & SaaS Studio"}
                           </span>
@@ -170,73 +171,67 @@ export function TeamPage() {
                       </div>
                     </div>
 
-                    {/* Direct Founder Channels */}
-                    <div className="relative z-10 space-y-3 pt-2 border-t border-white/15">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <Link
-                          to="/contact?tab=meeting"
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-orange-500 hover:brightness-110 text-white text-xs font-semibold shadow-lg transition-all"
-                        >
-                          <Calendar className="w-3.5 h-3.5" />
-                          <span>{isHi ? "सीधे मीटिंग बुक करें" : "Book Strategy Call"}</span>
-                        </Link>
+                    {/* Direct Founder Channels (Balanced Full-Row CTA Grid) */}
+                    <div className="relative z-10 pt-3 border-t border-white/15 flex items-center gap-2">
+                      <Link
+                        to="/contact?tab=meeting"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-orange-500 hover:brightness-110 text-white text-xs font-semibold shadow-lg transition-all"
+                      >
+                        <Calendar className="w-3.5 h-3.5 shrink-0" />
+                        <span>{isHi ? "मीटिंग बुक करें" : "Book Strategy Call"}</span>
+                      </Link>
+                      <a
+                        href={`https://wa.me/${waNum}?text=${encodeURIComponent(
+                          `Hello ${founder.name}, I would like to discuss a software project with Orbitex Technologies.`
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm transition-colors"
+                      >
+                        <WhatsAppIcon variant="glyph" className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                        <span>WhatsApp</span>
+                      </a>
+                      {founder.linkedinUrl && (
                         <a
-                          href={`https://wa.me/${waNum}?text=${encodeURIComponent(
-                            `Hello ${founder.name}, I would like to discuss a software project with Orbitex Technologies.`
-                          )}`}
+                          href={founder.linkedinUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm transition-colors"
+                          aria-label="Founder LinkedIn"
+                          className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-200 transition-colors shrink-0"
                         >
-                          <WhatsAppIcon variant="glyph" className="w-3.5 h-3.5 text-emerald-300" />
-                          <span>WhatsApp</span>
+                          <Linkedin className="w-4 h-4" />
                         </a>
-                        {(founder.linkedinUrl || founder.githubUrl) && (
-                          <div className="flex items-center gap-1.5 ml-auto">
-                            {founder.linkedinUrl && (
-                              <a
-                                href={founder.linkedinUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label="Founder LinkedIn"
-                                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-200 transition-colors"
-                              >
-                                <Linkedin className="w-4 h-4" />
-                              </a>
-                            )}
-                            {founder.githubUrl && (
-                              <a
-                                href={founder.githubUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label="Founder GitHub"
-                                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-200 transition-colors"
-                              >
-                                <Github className="w-4 h-4" />
-                              </a>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                      )}
+                      {founder.githubUrl && (
+                        <a
+                          href={founder.githubUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label="Founder GitHub"
+                          className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-200 transition-colors shrink-0"
+                        >
+                          <Github className="w-4 h-4" />
+                        </a>
+                      )}
                     </div>
                   </div>
 
-                  {/* Right Bio, Vision, Execution Pillars & Un-Truncated Skill Pills */}
-                  <div className="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-between gap-6">
-                    <div className="space-y-4">
-                      <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest orbitex-text-accent">
-                        <Cpu className="w-4 h-4" />
+                  {/* Right Bio, Vision, Execution Pillars & Stack (Tight Balanced Spacing) */}
+                  <div className="lg:col-span-7 p-5 sm:p-7 flex flex-col justify-center gap-4">
+                    <div className="space-y-3">
+                      <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest orbitex-text-accent">
+                        <Cpu className="w-3.5 h-3.5" />
                         <span>{isHi ? "दृष्टिकोण और तकनीकी नेतृत्व" : "Architecture Vision & Product Leadership"}</span>
                       </div>
 
-                      <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                      <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
                         {pickLang(founder, "bio", lang)}
                       </p>
 
                       {/* Clean Founder Statement Callout */}
-                      <div className="p-4 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-start gap-3">
-                        <Quote className="w-5 h-5 orbitex-text-warm shrink-0 mt-0.5" />
-                        <p className="text-xs sm:text-sm italic text-[var(--text-primary)] leading-relaxed">
+                      <div className="p-3.5 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-start gap-2.5">
+                        <Quote className="w-4 h-4 orbitex-text-warm shrink-0 mt-0.5" />
+                        <p className="text-xs sm:text-[13px] italic text-[var(--text-primary)] leading-relaxed">
                           {isHi
                             ? "हर व्यवसाय को ऐसी विश्वसनीय और पारदर्शी डिजिटल प्रणाली मिलनी चाहिए जो रोज़मर्रा के संचालन को सरल बनाए—बिना अनावश्यक जटिलता के।"
                             : "Every ambitious business deserves dependable, custom-fit software that replaces manual chaos with clear real-time operations—built cleanly and transparently."}
@@ -244,7 +239,7 @@ export function TeamPage() {
                       </div>
 
                       {/* 3 Executive Delivery Pillars */}
-                      <div className="grid sm:grid-cols-3 gap-3 pt-1">
+                      <div className="grid sm:grid-cols-3 gap-2.5">
                         {[
                           {
                             icon: Layers,
@@ -266,29 +261,38 @@ export function TeamPage() {
                           return (
                             <div
                               key={idx}
-                              className="p-3.5 rounded-2xl bg-[var(--bg-page)]/65 border border-[var(--border-subtle)] space-y-1"
+                              className="p-3 rounded-xl bg-[var(--bg-page)]/65 border border-[var(--border-subtle)] space-y-1"
                             >
                               <PIcon className="w-4 h-4 orbitex-text-accent" />
                               <div className="font-display font-bold text-xs text-[var(--text-primary)]">
                                 {pil.title}
                               </div>
-                              <div className="text-[11px] text-[var(--text-muted)]">{pil.desc}</div>
+                              <div className="text-[11px] text-[var(--text-muted)] leading-snug">{pil.desc}</div>
                             </div>
                           );
                         })}
                       </div>
                     </div>
 
-                    {/* Wrapped Skill Tags (Never Truncated) */}
-                    <div className="pt-4 border-t border-[var(--border-subtle)] space-y-2">
-                      <div className="text-[10.5px] font-mono uppercase tracking-widest text-[var(--text-muted)]">
-                        {isHi ? "मुख्य तकनीकी विशेषज्ञता" : "Core Architecture & Engineering Stack"}
+                    {/* Wrapped Skill Tags (Anchored Tightly Under Pillars) */}
+                    <div className="pt-3.5 border-t border-[var(--border-subtle)] flex flex-col gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[10.5px] font-mono uppercase tracking-widest text-[var(--text-muted)]">
+                          {isHi ? "मुख्य तकनीकी विशेषज्ञता" : "Core Architecture & Engineering Stack"}
+                        </span>
+                        <Link
+                          to="/solutions"
+                          className="text-[11px] font-semibold orbitex-text-accent hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>{isHi ? "500+ सॉल्यूशंस देखें" : "Explore 500+ Solutions"}</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </Link>
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-1.5">
                         {splitExpertise(founder.expertise).map((tag) => (
                           <span
                             key={tag}
-                            className="px-3 py-1 rounded-full text-xs font-semibold orbitex-pill-accent"
+                            className="px-2.5 py-1 rounded-full text-[11px] font-semibold orbitex-pill-accent"
                           >
                             {tag}
                           </span>
