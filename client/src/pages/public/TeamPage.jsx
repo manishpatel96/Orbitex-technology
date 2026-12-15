@@ -1,25 +1,54 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Linkedin, Github, ArrowRight } from "lucide-react";
-import api from "../../lib/api";
+import {
+  Linkedin,
+  Github,
+  ArrowRight,
+  ShieldCheck,
+  Sparkles,
+  Calendar,
+  MapPin,
+  Cpu,
+  Layers,
+  Code2,
+  Quote
+} from "lucide-react";
+import { motion } from "framer-motion";
+import api, { resolveUploadUrl } from "../../lib/api";
 import { useApp } from "../../context/AppContext";
 import { pickLang } from "../../i18n";
 import { SpotlightCard } from "../../components/common/MotionPrimitives";
 import { PageHeroBanner } from "../../components/common/PageHeroBanner";
+import { WhatsAppIcon } from "../../components/common/WhatsAppIcon";
 
-function getInitials(name = "OT") {
-  return name
+function getInitials(name = "OT", maxChars = 3) {
+  const words = String(name || "")
     .split(" ")
-    .filter(Boolean)
+    .filter(Boolean);
+  if (words.length >= 3 && maxChars >= 3) {
+    return `${words[0][0]}${words[1][0]}${words[2][0]}`.toUpperCase();
+  }
+  return words
     .slice(0, 2)
     .map((w) => w[0].toUpperCase())
     .join("");
 }
 
+function splitExpertise(expertise = "") {
+  return String(expertise || "")
+    .split(/[·,|]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 export function TeamPage() {
-  const { lang } = useApp();
+  const { lang, bootstrap } = useApp();
+  const isHi = lang === "hi";
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const settings = bootstrap.settings || {};
+  const waNum = String(settings.whatsapp_number || "919758398954").replace(/[^0-9]/g, "");
 
   useEffect(() => {
     api
@@ -28,87 +57,319 @@ export function TeamPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const founder =
+    members.find((m) => /founder/i.test(m.roleEn || "") || m.sortOrder === 1) || members[0] || null;
+  const teamDesks = founder ? members.filter((m) => m.id !== founder.id) : [];
+
   return (
     <div>
       <PageHeroBanner
-        eyebrow={lang === "hi" ? "हमारी टीम" : "Orbitex Leadership & Engineering"}
-        title={lang === "hi" ? "प्रोजेक्ट के पीछे की इंजीनियरिंग टीम" : "Builders, Architects & Growth Specialists"}
+        eyebrow={isHi ? "नेतृत्व और इंजीनियरिंग" : "Orbitex Leadership & Engineering"}
+        title={isHi ? "प्रौद्योगिकी नेतृत्व और इंजीनियरिंग टीम" : "Builders, Architects & Growth Specialists"}
         subtitle={
-          lang === "hi"
-            ? "डेटाबेस में सक्रिय टीम सदस्य और तकनीकी विभाग जो हर प्रोजेक्ट के पीछे कार्य करते हैं।"
-            : "Dedicated functional leads focused on dependable software execution, clean UI, and clear client communication."
+          isHi
+            ? "मजबूत सिस्टम आर्किटेक्चर, आधुनिक UI और विश्वसनीय क्लाइंट डिलीवरी के पीछे काम करने वाला नेतृत्व और विशेषज्ञ डेस्क।"
+            : "Led by principal systems architecture focused on dependable software execution, clean UI, and transparent business growth."
         }
         image="/images/dark-code-desk.jpg"
         imageAlt="Orbitex engineering leadership"
-        badgeRight="Full-Stack · SaaS · Strategy"
+        badgeRight="Founder · Architecture · Delivery"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12">
         {loading ? (
-          <div className="grid md:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-64 rounded-2xl orbitex-card animate-pulse" />
-            ))}
+          <div className="space-y-6">
+            <div className="h-72 rounded-3xl orbitex-card animate-pulse" />
+            <div className="grid md:grid-cols-2 gap-6">
+              {[1, 2].map((i) => (
+                <div key={i} className="h-56 rounded-2xl orbitex-card animate-pulse" />
+              ))}
+            </div>
           </div>
         ) : (
-          <div className="grid md:grid-cols-3 gap-6">
-            {members.map((m) => (
-              <SpotlightCard key={m.id} className="p-6 flex flex-col justify-between space-y-5">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3.5">
-                    <div
-                      className="w-14 h-14 rounded-2xl border border-[var(--border-accent)] flex items-center justify-center font-display font-extrabold text-lg text-white shrink-0 overflow-hidden shadow-md"
-                      style={{ background: "var(--btn-grad)" }}
+          <>
+            {/* EXECUTIVE FOUNDER SPOTLIGHT CARD */}
+            {founder && (
+              <motion.section
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+                className="rounded-3xl p-[1.5px] bg-gradient-to-br from-blue-500/45 via-sky-300/30 to-orange-500/45 shadow-[0_24px_70px_-18px_rgba(6,21,57,0.28)]"
+              >
+                <div className="rounded-[22.5px] overflow-hidden bg-[var(--bg-elevated)] grid lg:grid-cols-12">
+                  {/* Left Dark-Navy Executive Identity Column */}
+                  <div className="lg:col-span-5 relative overflow-hidden p-7 sm:p-9 bg-gradient-to-br from-[#061539] via-[#0b2358] to-[#12367c] text-white flex flex-col justify-between gap-6">
+                    <svg
+                      viewBox="0 0 220 220"
+                      className="pointer-events-none absolute -bottom-16 -right-16 w-56 h-56 opacity-15"
+                      aria-hidden="true"
                     >
-                      {m.avatarUrl ? (
-                        <img src={m.avatarUrl} alt={m.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <span>{getInitials(m.name)}</span>
-                      )}
+                      <circle cx="110" cy="110" r="88" stroke="#3B82F6" strokeWidth="14" fill="none" strokeDasharray="190 120" />
+                      <circle cx="110" cy="110" r="62" stroke="#F97316" strokeWidth="10" fill="none" strokeDasharray="140 90" />
+                    </svg>
+
+                    <div className="relative z-10 space-y-5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-sky-200">
+                          <Sparkles className="w-3.5 h-3.5 text-orange-400" />
+                          <span>{isHi ? "संस्थापक प्रोफ़ाइल" : "Founder Spotlight"}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10.5px] font-medium text-emerald-300">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          <span>{isHi ? "परामर्श उपलब्ध" : "Active Advisory"}</span>
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        <div className="relative w-20 h-20 rounded-2xl p-[2px] bg-gradient-to-br from-sky-400 via-blue-500 to-orange-500 shrink-0 shadow-xl">
+                          <div className="w-full h-full rounded-[14px] bg-[#07183b] flex items-center justify-center overflow-hidden">
+                            {founder.avatarUrl ? (
+                              <img
+                                src={resolveUploadUrl(founder.avatarUrl)}
+                                alt={founder.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <span className="font-display font-extrabold text-xl tracking-wider text-white">
+                                {getInitials(founder.name, 3)}
+                              </span>
+                            )}
+                          </div>
+                          <span
+                            className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-emerald-500 border-2 border-[#081a42] flex items-center justify-center shadow-md"
+                            title="Verified Systems Architect"
+                          >
+                            <ShieldCheck className="w-3.5 h-3.5 text-white" />
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <h2 className="font-display font-extrabold text-2xl sm:text-[26px] leading-tight text-white">
+                            {founder.name}
+                          </h2>
+                          <p className="text-xs sm:text-sm font-semibold text-orange-300 mt-1">
+                            {pickLang(founder, "role", lang)}
+                          </p>
+                          <p className="inline-flex items-center gap-1.5 text-[11.5px] text-sky-200/85 mt-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                            <span>Orbitex Technologies · India</span>
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <h2 className="font-display font-bold text-xl leading-snug">{m.name}</h2>
-                      <div className="text-xs font-semibold orbitex-text-accent mt-0.5">
-                        {pickLang(m, "role", lang)}
+
+                    {/* Direct Founder Channels */}
+                    <div className="relative z-10 space-y-3 pt-2 border-t border-white/15">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <Link
+                          to="/contact?tab=meeting"
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-orange-500 hover:brightness-110 text-white text-xs font-semibold shadow-lg transition-all"
+                        >
+                          <Calendar className="w-3.5 h-3.5" />
+                          <span>{isHi ? "सीधे मीटिंग बुक करें" : "Book Strategy Call"}</span>
+                        </Link>
+                        <a
+                          href={`https://wa.me/${waNum}?text=${encodeURIComponent(
+                            `Hello ${founder.name}, I would like to discuss a software project with Orbitex Technologies.`
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm transition-colors"
+                        >
+                          <WhatsAppIcon variant="glyph" className="w-3.5 h-3.5 text-emerald-300" />
+                          <span>WhatsApp</span>
+                        </a>
+                        {(founder.linkedinUrl || founder.githubUrl) && (
+                          <div className="flex items-center gap-1.5 ml-auto">
+                            {founder.linkedinUrl && (
+                              <a
+                                href={founder.linkedinUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label="Founder LinkedIn"
+                                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-200 transition-colors"
+                              >
+                                <Linkedin className="w-4 h-4" />
+                              </a>
+                            )}
+                            {founder.githubUrl && (
+                              <a
+                                href={founder.githubUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label="Founder GitHub"
+                                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-200 transition-colors"
+                              >
+                                <Github className="w-4 h-4" />
+                              </a>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                    {pickLang(m, "bio", lang)}
-                  </p>
-                </div>
 
-                <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono text-[var(--text-muted)] truncate">{m.expertise}</span>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {m.linkedinUrl && (
-                      <a href={m.linkedinUrl} target="_blank" rel="noreferrer" className="p-1.5 rounded-lg bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)]">
-                        <Linkedin className="w-4 h-4" />
-                      </a>
-                    )}
-                    {m.githubUrl && (
-                      <a href={m.githubUrl} target="_blank" rel="noreferrer" className="p-1.5 rounded-lg bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)]">
-                        <Github className="w-4 h-4" />
-                      </a>
-                    )}
+                  {/* Right Bio, Vision, Execution Pillars & Un-Truncated Skill Pills */}
+                  <div className="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-between gap-6">
+                    <div className="space-y-4">
+                      <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest orbitex-text-accent">
+                        <Cpu className="w-4 h-4" />
+                        <span>{isHi ? "दृष्टिकोण और तकनीकी नेतृत्व" : "Architecture Vision & Product Leadership"}</span>
+                      </div>
+
+                      <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                        {pickLang(founder, "bio", lang)}
+                      </p>
+
+                      {/* Clean Founder Statement Callout */}
+                      <div className="p-4 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-start gap-3">
+                        <Quote className="w-5 h-5 orbitex-text-warm shrink-0 mt-0.5" />
+                        <p className="text-xs sm:text-sm italic text-[var(--text-primary)] leading-relaxed">
+                          {isHi
+                            ? "हर व्यवसाय को ऐसी विश्वसनीय और पारदर्शी डिजिटल प्रणाली मिलनी चाहिए जो रोज़मर्रा के संचालन को सरल बनाए—बिना अनावश्यक जटिलता के।"
+                            : "Every ambitious business deserves dependable, custom-fit software that replaces manual chaos with clear real-time operations—built cleanly and transparently."}
+                        </p>
+                      </div>
+
+                      {/* 3 Executive Delivery Pillars */}
+                      <div className="grid sm:grid-cols-3 gap-3 pt-1">
+                        {[
+                          {
+                            icon: Layers,
+                            title: isHi ? "50+ उद्योग श्रेणी" : "50+ Industry Blueprints",
+                            desc: isHi ? "500+ तैयार व कस्टम सॉल्यूशंस" : "500+ structured software specs"
+                          },
+                          {
+                            icon: Code2,
+                            title: isHi ? "फुल-स्टैक सिस्टम" : "Full-Stack Security",
+                            desc: isHi ? "Node.js · React · Prisma · MySQL" : "Node · React · Prisma · MySQL"
+                          },
+                          {
+                            icon: Sparkles,
+                            title: isHi ? "लाइव डेमो प्रथम" : "Demo-First Approach",
+                            desc: isHi ? "निर्णय से पहले लाइव प्रीव्यू" : "Inspect workflows before rollout"
+                          }
+                        ].map((pil, idx) => {
+                          const PIcon = pil.icon;
+                          return (
+                            <div
+                              key={idx}
+                              className="p-3.5 rounded-2xl bg-[var(--bg-page)]/65 border border-[var(--border-subtle)] space-y-1"
+                            >
+                              <PIcon className="w-4 h-4 orbitex-text-accent" />
+                              <div className="font-display font-bold text-xs text-[var(--text-primary)]">
+                                {pil.title}
+                              </div>
+                              <div className="text-[11px] text-[var(--text-muted)]">{pil.desc}</div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Wrapped Skill Tags (Never Truncated) */}
+                    <div className="pt-4 border-t border-[var(--border-subtle)] space-y-2">
+                      <div className="text-[10.5px] font-mono uppercase tracking-widest text-[var(--text-muted)]">
+                        {isHi ? "मुख्य तकनीकी विशेषज्ञता" : "Core Architecture & Engineering Stack"}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {splitExpertise(founder.expertise).map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-3 py-1 rounded-full text-xs font-semibold orbitex-pill-accent"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </SpotlightCard>
-            ))}
-          </div>
+              </motion.section>
+            )}
+
+            {/* SPECIALIZED TEAM DESKS */}
+            {teamDesks.length > 0 && (
+              <div className="space-y-5">
+                <div>
+                  <span className="text-xs font-mono uppercase tracking-widest orbitex-text-accent">
+                    {isHi ? "विशेषज्ञ इंजीनियरिंग डेस्क" : "Dedicated Functional Desks"}
+                  </span>
+                  <h2 className="font-display text-2xl font-bold mt-1">
+                    {isHi ? "उत्पाद, डिज़ाइन और ग्रोथ टीमें" : "Product, UI/UX & Automation Engineering Desks"}
+                  </h2>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  {teamDesks.map((m) => (
+                    <SpotlightCard key={m.id} className="p-6 sm:p-7 flex flex-col justify-between space-y-5">
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3.5">
+                          <div
+                            className="w-14 h-14 rounded-2xl border border-[var(--border-accent)] flex items-center justify-center font-display font-extrabold text-lg text-white shrink-0 overflow-hidden shadow-md"
+                            style={{ background: "var(--btn-grad)" }}
+                          >
+                            {m.avatarUrl ? (
+                              <img src={resolveUploadUrl(m.avatarUrl)} alt={m.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <span>{getInitials(m.name, 2)}</span>
+                            )}
+                          </div>
+                          <div>
+                            <h3 className="font-display font-bold text-xl leading-snug">{m.name}</h3>
+                            <div className="text-xs font-semibold orbitex-text-accent mt-0.5">
+                              {pickLang(m, "role", lang)}
+                            </div>
+                          </div>
+                        </div>
+                        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                          {pickLang(m, "bio", lang)}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap gap-1.5">
+                          {splitExpertise(m.expertise).map((tag) => (
+                            <span
+                              key={tag}
+                              className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {m.linkedinUrl && (
+                            <a href={m.linkedinUrl} target="_blank" rel="noreferrer" className="p-1.5 rounded-lg bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)]">
+                              <Linkedin className="w-4 h-4" />
+                            </a>
+                          )}
+                          {m.githubUrl && (
+                            <a href={m.githubUrl} target="_blank" rel="noreferrer" className="p-1.5 rounded-lg bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)]">
+                              <Github className="w-4 h-4" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </SpotlightCard>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
 
         <div className="p-7 rounded-3xl orbitex-cta-band flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-display font-bold text-lg">
-              {lang === "hi" ? "हमारी इंटर्नशिप व ट्रेनिंग कोहोर्ट देखें" : "Want to Build Real Production Modules With Us?"}
+              {isHi ? "हमारी इंटर्नशिप व ट्रेनिंग कोहोर्ट देखें" : "Want to Build Real Production Modules With Us?"}
             </h3>
             <p className="text-xs text-[var(--text-secondary)] mt-1">
-              {lang === "hi" ? "पारदर्शी मूल्यांकन के साथ प्रैक्टिकल प्रोजेक्ट्स पर काम करें।" : "Explore our structured engineering & UI/UX internship cohorts."}
+              {isHi ? "पारदर्शी मूल्यांकन के साथ प्रैक्टिकल प्रोजेक्ट्स पर काम करें।" : "Explore our structured engineering & UI/UX internship cohorts."}
             </p>
           </div>
           <Link to="/internship" className="px-5 py-2.5 rounded-xl text-xs font-semibold btn-primary inline-flex items-center gap-1.5 shrink-0 self-start">
-            <span>{lang === "hi" ? "इंटर्नशिप देखें" : "Explore Internships"}</span>
+            <span>{isHi ? "इंटर्नशिप देखें" : "Explore Internships"}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>

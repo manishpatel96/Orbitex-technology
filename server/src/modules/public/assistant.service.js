@@ -807,11 +807,11 @@ export async function answerAssistantQuery({ message, lang = "en", contextTopic 
   }
 
   // 12. Team, Founder & About Company
-  if (includesAny(q, ["team", "founder", "mani patel", "about", "what is orbitex", "who are you", "company", "who built", "trust", "fake", "ऑर्बिटेक्स क्या है", "टीम", "कंपनी", "संस्थापक", "कौन"])) {
+  if (includesAny(q, ["team", "founder", "manish kumar patel", "manish patel", "manish", "mani patel", "about", "what is orbitex", "who are you", "company", "who built", "trust", "fake", "ऑर्बिटेक्स क्या है", "टीम", "कंपनी", "संस्थापक", "कौन"])) {
     const memberNames = db.team.map((m) => `${m.name} (${pick(m, "role", isHi ? "hi" : "en")})`);
     const reply = isHi
-      ? `ऑर्बिटेक्स टेक्नोलॉजीज व्यावहारिक सॉफ्टवेयर और ईमानदार इंजीनियरिंग के लिए जाना जाता है—हम नकली ग्राहक आँकड़े या बनावटी समीक्षाएँ नहीं दिखाते।\n\nप्रमुख टीम डेस्क: ${memberNames.join(" • ")}.`
-      : `Orbitex Technologies builds conversion storefronts, custom software, and CRM automation grounded in honest engineering—with zero fabricated counters or vanity testimonials.\n\nTeam Desks: ${memberNames.join(" • ")}.`;
+      ? `ऑर्बिटेक्स टेक्नोलॉजीज की स्थापना **Manish Kumar Patel** (Founder & Principal Systems Architect) द्वारा की गई है। हम 50+ कैटेगरी में 500+ सॉफ्टवेयर सॉल्यूशंस, कस्टम वेबसाइट्स और CRM ऑटोमेशन बनाते हैं—बिना किसी नकली आँकड़े के।\n\nनेतृत्व व प्रमुख डेस्क: ${memberNames.join(" • ")}.`
+      : `Orbitex Technologies is founded by **Manish Kumar Patel** (Founder & Principal Systems Architect), delivering 500+ software solutions across 50 business categories alongside custom SaaS and CRM automation—with zero fabricated metrics.\n\nLeadership & Desks: ${memberNames.join(" • ")}.`;
 
     return {
       reply,

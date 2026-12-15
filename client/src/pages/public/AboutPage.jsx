@@ -89,6 +89,51 @@ export function AboutPage() {
           </div>
         </Reveal>
 
+        {/* Founder & Leadership Spotlight */}
+        <section className="rounded-3xl p-[1.5px] bg-gradient-to-br from-blue-500/40 via-sky-300/25 to-orange-500/40 shadow-lg">
+          <div className="rounded-[22.5px] bg-[var(--bg-elevated)] p-6 sm:p-9 grid lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-4 flex items-center gap-4">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#061539] via-[#0b2358] to-[#1d4ed8] text-white border border-blue-400/30 flex items-center justify-center font-display font-extrabold text-xl shrink-0 shadow-md">
+                MKP
+              </div>
+              <div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider orbitex-pill-accent mb-1">
+                  {isHi ? "संस्थापक" : "Founder"}
+                </span>
+                <h2 className="font-display text-xl sm:text-2xl font-bold">Manish Kumar Patel</h2>
+                <p className="text-xs font-semibold orbitex-text-accent">
+                  {isHi ? "संस्थापक एवं प्रमुख सिस्टम आर्किटेक्ट" : "Founder & Principal Systems Architect"}
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 space-y-2">
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                {isHi
+                  ? "ऑर्बिटेक्स टेक्नोलॉजीज में 50+ बिज़नेस कैटेगरी के 500+ सॉफ्टवेयर सॉल्यूशंस, स्केलेबल फुल-स्टैक इंजीनियरिंग और व्यावसायिक ऑटोमेशन का नेतृत्व करते हैं।"
+                  : "Architects Orbitex Technologies' 500+ industry software portfolio across 50 categories—uniting clean product UX, resilient MySQL/Prisma backends, and measurable workflow automation."}
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {["System Architecture", "Full-Stack SaaS", "Node.js", "React", "MySQL"].map((skill) => (
+                  <span key={skill} className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-3 flex flex-wrap lg:flex-col gap-2.5 lg:items-end">
+              <Link to="/team" className="px-5 py-2.5 rounded-xl text-xs font-semibold btn-primary inline-flex items-center gap-1.5">
+                <span>{isHi ? "पूर्ण प्रोफ़ाइल देखें" : "Founder & Team Profile"}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link to="/contact?tab=meeting" className="px-5 py-2.5 rounded-xl text-xs font-semibold btn-secondary">
+                {isHi ? "परामर्श कॉल बुक करें" : "Book Strategy Call"}
+              </Link>
+            </div>
+          </div>
+        </section>
+
         <div className="rounded-3xl orbitex-cta-band p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-semibold orbitex-text-accent">

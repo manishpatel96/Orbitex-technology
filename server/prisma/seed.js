@@ -88,9 +88,9 @@ async function seed() {
   const superAdminPass = await bcrypt.hash("Orbitex@2026", 12);
   await prisma.user.upsert({
     where: { email: "admin@orbitextechnologies.com" },
-    update: { roleId: roleMap.SUPER_ADMIN },
+    update: { name: "Manish Kumar Patel", roleId: roleMap.SUPER_ADMIN },
     create: {
-      name: "Mani Patel",
+      name: "Manish Kumar Patel",
       email: "admin@orbitextechnologies.com",
       passwordHash: superAdminPass,
       roleId: roleMap.SUPER_ADMIN,
@@ -205,12 +205,12 @@ async function seed() {
     await prisma.teamMember.createMany({
       data: [
         {
-          name: "Mani Patel",
+          name: "Manish Kumar Patel",
           roleEn: "Founder & Principal Systems Architect",
           roleHi: "संस्थापक एवं प्रमुख सिस्टम आर्किटेक्ट",
-          bioEn: "Leads product architecture, scalable full-stack engineering, and SMB digital transformation blueprints at Orbitex Technologies.",
-          bioHi: "ऑर्बिटेक्स टेक्नोलॉजीज में प्रोडक्ट आर्किटेक्चर, फुल-स्टैक इंजीनियरिंग और व्यावसायिक डिजिटलीकरण का नेतृत्व करते हैं।",
-          expertise: "System Architecture · Node.js · React · MySQL · SaaS Design",
+          bioEn: "Leads product architecture, scalable full-stack engineering, and SMB digital transformation across Orbitex Technologies' 500+ software solutions and ready SaaS platforms.",
+          bioHi: "ऑर्बिटेक्स टेक्नोलॉजीज में प्रोडक्ट आर्किटेक्चर, स्केलेबल फुल-स्टैक इंजीनियरिंग और 500+ सॉफ्टवेयर सॉल्यूशंस के माध्यम से व्यावसायिक डिजिटलीकरण का नेतृत्व करते हैं।",
+          expertise: "System Architecture · Node.js · React · MySQL · SaaS Design · Business Automation",
           sortOrder: 1
         },
         {
@@ -892,7 +892,7 @@ async function seed() {
       excerptHi: "क्या आपके व्यवसाय के लिए रेडी SaaS प्रोडक्ट बेहतर है या कस्टम सॉफ्टवेयर? आइए व्यावहारिक अंतर समझें।",
       contentEn: `Not every company needs custom-coded software on day one—and not every growing workflow fits inside a generic subscription template.\n\n### Choose Ready Industry SaaS When:\n- Your daily operations follow proven patterns (table POS, salon appointments, workshop job cards, coaching batches).\n- You want rapid onboarding within days at predictable monthly pricing.\n\n### Choose Custom Software When:\n- Your pricing logic, multi-branch approvals, or partner portals are unique competitive advantages.\n- You are stitching together 4+ disconnected spreadsheets that slow down your staff daily.\n\nAt Orbitex Technologies, we offer both paths honestly—so you never overpay for custom code when a modular SaaS fits better.`,
       contentHi: `हर व्यवसाय को पहले दिन कस्टम सॉफ्टवेयर की आवश्यकता नहीं होती, और न ही हर अनोखी कार्यप्रणाली सामान्य टेम्पलेट में फिट होती है।\n\n### रेडी SaaS कब चुनें:\n- जब आपका काम मानक मॉडल (जैसे रेस्टोरेंट POS, सैलून अपॉइंटमेंट, गैराज जॉब कार्ड) पर चलता है।\n\n### कस्टम सॉफ्टवेयर कब चुनें:\n- जब आपकी मूल्य निर्धारण प्रक्रिया या पोर्टल वर्कफ़्लो विशिष्ट हों और अलग-अलग स्प्रेडशीट समय बर्बाद कर रही हों।`,
-      authorName: "Mani Patel",
+      authorName: "Manish Kumar Patel",
       readMinutes: 5,
       tagsJson: ["SaaS", "Custom Software", "ROI"],
       seoTitle: "Ready SaaS vs Custom Software Guide for Businesses",
