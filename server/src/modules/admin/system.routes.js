@@ -74,7 +74,13 @@ router.get(
       leadsBySourceRaw,
       recentLeads,
       recentMeetings,
-      recentAuditLogs
+      recentAuditLogs,
+      totalSolutionCategories,
+      totalSolutionItems,
+      featuredSolutions,
+      prioritySolutionsCount,
+      totalServices,
+      topPrioritySolutions
     ] = await Promise.all([
       prisma.lead.count(),
       prisma.lead.count({ where: { status: "NEW" } }),
@@ -113,6 +119,23 @@ router.get(
         take: 10,
         orderBy: { createdAt: "desc" },
         include: { user: { select: { id: true, name: true } } }
+      }),
+      prisma.solutionCategory.count({ where: { isActive: true } }),
+      prisma.solutionItem.count({ where: { isActive: true } }),
+      prisma.solutionItem.count({ where: { isFeatured: true, isActive: true } }),
+      prisma.solutionItem.count({ where: { priorityRank: { not: null }, isActive: true } }),
+      prisma.service.count({ where: { isActive: true } }),
+      prisma.solutionItem.findMany({
+        where: { priorityRank: { not: null }, isActive: true },
+        orderBy: { priorityRank: "asc" },
+        take: 5,
+        select: {
+          id: true,
+          slug: true,
+          nameEn: true,
+          priorityRank: true,
+          category: { select: { nameEn: true } }
+        }
       })
     ]);
 
@@ -138,6 +161,11 @@ router.get(
           totalAudits,
           openFollowUps,
           conversionRate,
+          totalSolutionCategories,
+          totalSolutionItems,
+          featuredSolutions,
+          prioritySolutionsCount,
+          totalServices,
           openPipelineValue: pipelineValueAgg._sum.estimatedValue || 0,
           wonPipelineValue: wonValueAgg._sum.estimatedValue || 0
         },
@@ -145,7 +173,8 @@ router.get(
         leadsBySource: leadsBySourceRaw.map((r) => ({ source: r.source, count: r._count.id })),
         recentLeads,
         recentMeetings,
-        recentAuditLogs
+        recentAuditLogs,
+        topPrioritySolutions
       }
     });
   })
