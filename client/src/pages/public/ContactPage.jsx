@@ -160,7 +160,9 @@ export function ContactPage() {
     }
   }
 
-  const whatsappNum = (settings.whatsapp_number || "919876543210").replace(/[^0-9]/g, "");
+  const whatsappNum = (settings.whatsapp_number || "919758398954").replace(/[^0-9]/g, "");
+  const contactPhoneDisplay = settings.contact_phone || "+91 97583 98954";
+  const contactPhoneHref = `tel:${contactPhoneDisplay.replace(/[^+\d]/g, "")}`;
 
   return (
     <div>
@@ -388,7 +390,9 @@ export function ContactPage() {
                     <Phone className="w-5 h-5 orbitex-text-accent shrink-0 mt-0.5" />
                     <div>
                       <div className="text-xs text-[var(--text-muted)]">Phone</div>
-                      <div className="font-medium">{settings.contact_phone || "+91 98765 43210"}</div>
+                      <a href={contactPhoneHref} className="font-medium hover:text-[var(--accent-primary)] transition-colors">
+                        {contactPhoneDisplay}
+                      </a>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">

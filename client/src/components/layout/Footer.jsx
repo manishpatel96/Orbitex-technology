@@ -26,7 +26,9 @@ export function Footer() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState({ state: "idle", msg: "" });
 
-  const waRaw = String(settings.whatsapp_number || "919876543210").replace(/[^0-9]/g, "");
+  const waRaw = String(settings.whatsapp_number || "919758398954").replace(/[^0-9]/g, "");
+  const phoneDisplay = settings.contact_phone || "+91 97583 98954";
+  const phoneHref = `tel:${phoneDisplay.replace(/[^+\d]/g, "")}`;
   const waHref = `https://wa.me/${waRaw}?text=${encodeURIComponent(
     "Hello Orbitex Technologies, I would like to discuss software or digital solutions for my business."
   )}`;
@@ -143,7 +145,9 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 shrink-0" style={{ color: "var(--accent-primary)" }} />
-                <span>{settings.contact_phone || "+91 98765 43210"}</span>
+                <a href={phoneHref} className="hover:text-[var(--accent-primary)] transition-colors">
+                  {phoneDisplay}
+                </a>
               </div>
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--accent-primary)" }} />

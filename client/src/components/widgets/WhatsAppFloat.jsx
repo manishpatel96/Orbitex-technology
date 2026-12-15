@@ -5,7 +5,7 @@ import { WhatsAppIcon } from "../common/WhatsAppIcon";
 export function WhatsAppFloat() {
   const { bootstrap, lang } = useApp();
   const settings = bootstrap.settings || {};
-  const number = (settings.whatsapp_number || "919876543210").replace(/[^0-9]/g, "");
+  const number = (settings.whatsapp_number || "919758398954").replace(/[^0-9]/g, "");
   const message = encodeURIComponent(
     settings.whatsapp_prefill ||
       "Hello Orbitex Technologies, I would like to discuss a website or software solution."
