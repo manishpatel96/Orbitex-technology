@@ -221,6 +221,7 @@ router.get(
 router.get(
   "/team",
   asyncHandler(async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, max-age=0");
     const members = await prisma.teamMember.findMany({
       where: { isActive: true },
       orderBy: { sortOrder: "asc" }
