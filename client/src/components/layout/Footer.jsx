@@ -30,7 +30,18 @@ export function Footer() {
   const phoneDisplay = settings.contact_phone || "+91 70613 99455";
   const phoneHref = `tel:${phoneDisplay.replace(/[^+\d]/g, "")}`;
   const waHref = `https://wa.me/${waRaw}?text=${encodeURIComponent(
-    "Hello Orbitex Technologies, I would like to discuss software or digital solutions for my business."
+    settings.whatsapp_prefill ||
+      `👋 Hello! Welcome to **Orbitex Technologies**.
+
+We're glad you're here!
+
+Looking for a professional website, custom software, mobile app, or a complete digital solution for your business?
+
+We're here to turn your ideas into reality with innovative, reliable, and business-focused technology.
+
+🚀 **Let's build something amazing together!**
+
+How can we help you today?`
   )}`;
 
   async function handleSubscribe(e) {

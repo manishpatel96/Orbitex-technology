@@ -161,6 +161,19 @@ export function ContactPage() {
   }
 
   const whatsappNum = (settings.whatsapp_number || "917061399455").replace(/[^0-9]/g, "");
+  const whatsappMessage =
+    settings.whatsapp_prefill ||
+    `👋 Hello! Welcome to **Orbitex Technologies**.
+
+We're glad you're here!
+
+Looking for a professional website, custom software, mobile app, or a complete digital solution for your business?
+
+We're here to turn your ideas into reality with innovative, reliable, and business-focused technology.
+
+🚀 **Let's build something amazing together!**
+
+How can we help you today?`;
   const contactPhoneDisplay = settings.contact_phone || "+91 70613 99455";
   const contactPhoneHref = `tel:${contactPhoneDisplay.replace(/[^+\d]/g, "")}`;
 
@@ -416,7 +429,7 @@ export function ContactPage() {
                 </div>
 
                 <a
-                  href={`https://wa.me/${whatsappNum}`}
+                  href={`https://wa.me/${whatsappNum}?text=${encodeURIComponent(whatsappMessage)}`}
                   target="_blank"
                   rel="noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2.5 py-3 rounded-xl bg-gradient-to-r from-[#128C7E] via-[#1da851] to-[#25D366] hover:brightness-105 text-white font-semibold text-sm shadow-lg shadow-emerald-600/25 transition-all"

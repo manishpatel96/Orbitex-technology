@@ -8,7 +8,17 @@ export function WhatsAppFloat() {
   const number = (settings.whatsapp_number || "917061399455").replace(/[^0-9]/g, "");
   const message = encodeURIComponent(
     settings.whatsapp_prefill ||
-      "Hello Orbitex Technologies, I would like to discuss a website or software solution."
+      `👋 Hello! Welcome to **Orbitex Technologies**.
+
+We're glad you're here!
+
+Looking for a professional website, custom software, mobile app, or a complete digital solution for your business?
+
+We're here to turn your ideas into reality with innovative, reliable, and business-focused technology.
+
+🚀 **Let's build something amazing together!**
+
+How can we help you today?`
   );
 
   return (
