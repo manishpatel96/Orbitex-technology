@@ -118,7 +118,7 @@ async function seed() {
     { key: "tagline_hi", value: "तकनीक जो आपके व्यवसाय को शक्ति दे।", group: "company" },
     { key: "domain", value: "orbitextechnologies.com", group: "company" },
     { key: "contact_email", value: "hello@orbitextechnologies.com", group: "contact" },
-    { key: "contact_phone", value: "+91 97583 98954", group: "contact" },
+    { key: "contact_phone", value: "+91 70613 99455", group: "contact" },
     { key: "whatsapp_number", value: "917061399455", group: "contact" },
     {
       key: "whatsapp_prefill",

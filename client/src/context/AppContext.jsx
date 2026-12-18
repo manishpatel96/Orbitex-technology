@@ -83,9 +83,7 @@ export function AppProvider({ children }) {
 
   const refreshBootstrap = useCallback(async () => {
     try {
-      const { data } = await api.get("/api/public/bootstrap", {
-        params: { _ts: Date.now() }
-      });
+      const { data } = await api.get("/api/public/bootstrap");
       if (data.success) {
         setBootstrap(data.data);
       }
@@ -115,20 +113,6 @@ export function AppProvider({ children }) {
     refreshBootstrap();
     checkAuth();
   }, [refreshBootstrap, checkAuth]);
-
-  useEffect(() => {
-    function handleVisibilityChange() {
-      if (document.visibilityState === "visible") refreshBootstrap();
-    }
-
-    window.addEventListener("focus", refreshBootstrap);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      window.removeEventListener("focus", refreshBootstrap);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [refreshBootstrap]);
 
   const openDemoModal = useCallback((product = null) => {
     setDemoModal({ open: true, product });

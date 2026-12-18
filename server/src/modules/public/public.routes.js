@@ -31,7 +31,6 @@ function settingsArrayToMap(rows) {
 router.get(
   "/bootstrap",
   asyncHandler(async (req, res) => {
-    res.setHeader("Cache-Control", "no-store, max-age=0");
     const [
       settingsRows,
       homeSections,

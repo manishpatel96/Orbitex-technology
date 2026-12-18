@@ -54,7 +54,7 @@ export function TeamPage() {
 
   const settings = bootstrap.settings || {};
   const waNum = String(settings.whatsapp_number || "917061399455").replace(/[^0-9]/g, "");
-  const phoneDisplay = settings.contact_phone || "+91 97583 98954";
+  const phoneDisplay = settings.contact_phone || "+91 70613 99455";
   const phoneHref = `tel:${phoneDisplay.replace(/[^+\d]/g, "")}`;
 
   useEffect(() => {
@@ -447,7 +447,7 @@ export function TeamPage() {
                               },
                               {
                                 title: isHi ? "सीधे आर्किटेक्ट एक्सेस" : "3. Direct Architecture & Rapid Support",
-                                desc: isHi ? "कस्टम API, GST बिलिंग और CRM वर्कफ़्लो में त्वरित सहायता।" : "Direct escalation at +91 97583 98954 for custom integrations & scaling."
+                                desc: isHi ? "कस्टम API, GST बिलिंग और CRM वर्कफ़्लो में त्वरित सहायता।" : "Direct escalation at +91 70613 99455 for custom integrations & scaling."
                               }
                             ].map((item) => (
                               <div

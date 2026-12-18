@@ -784,7 +784,7 @@ export async function answerAssistantQuery({ message, lang = "en", contextTopic 
 
   // 11. Contact Info, Phone, WhatsApp, Email, Address, Working Hours
   if (includesAny(q, ["phone", "number", "whatsapp", "email", "mail", "address", "location", "office", "hours", "timing", "नंबर", "पता", "ईमेल", "कहाँ", "ऑफिस"])) {
-    const phone = db.settings.contact_phone || "+91 97583 98954";
+    const phone = db.settings.contact_phone || "+91 70613 99455";
     const email = db.settings.contact_email || "hello@orbitextechnologies.com";
     const hours = db.settings.working_hours || "Mon – Sat, 10:00 AM – 7:00 PM IST";
     const addr = isHi
