@@ -26,8 +26,8 @@ export function Footer() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState({ state: "idle", msg: "" });
 
-  const waRaw = String(settings.whatsapp_number || "919758398954").replace(/[^0-9]/g, "");
-  const phoneDisplay = settings.contact_phone || "+91 97583 98954";
+  const waRaw = String(settings.whatsapp_number || "917061399455").replace(/[^0-9]/g, "");
+  const phoneDisplay = settings.contact_phone || "+91 70613 99455";
   const phoneHref = `tel:${phoneDisplay.replace(/[^+\d]/g, "")}`;
   const waHref = `https://wa.me/${waRaw}?text=${encodeURIComponent(
     "Hello Orbitex Technologies, I would like to discuss software or digital solutions for my business."

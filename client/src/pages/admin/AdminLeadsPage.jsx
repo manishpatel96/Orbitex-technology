@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
-import { Plus, Search, X, CheckCircle2, Clock, Trash2, Download, LayoutGrid, Table2 } from "lucide-react";
+import { Plus, Search, X, CheckCircle2, Clock, Trash2, Download, LayoutGrid, Table2, Users, IndianRupee, Trophy, Sparkles } from "lucide-react";
 import api from "../../lib/api";
 import { useToast } from "../../context/ToastContext";
+import { AdminHeroHeader, AdminMetricStrip } from "../../components/admin/AdminUiKit";
 
 const STATUSES = ["NEW", "CONTACTED", "QUALIFIED", "PROPOSAL", "WON", "LOST"];
 
@@ -191,58 +192,74 @@ export function AdminLeadsPage() {
     toast.success(`Exported ${leads.length} leads to CSV`);
   }
 
+  const openLeadSum = leads
+    .filter((l) => l.status !== "WON" && l.status !== "LOST")
+    .reduce((acc, l) => acc + (Number(l.estimatedValue) || 0), 0);
+  const wonCount = leads.filter((l) => l.status === "WON").length;
+  const highPriorityCount = leads.filter((l) => l.priority === "HIGH").length;
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold">CRM Leads Pipeline</h1>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Track inquiries, software demos, audits, estimated deal values, and follow-ups.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 self-start">
-          <div className="inline-flex rounded-xl p-1 bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
+      <AdminHeroHeader
+        eyebrow="Revenue & CRM"
+        title="CRM Leads Pipeline"
+        subtitle="Track inquiries, software demos, readiness audits, estimated deal values, and scheduled follow-ups."
+        icon={Users}
+        badge={`${leads.length} Active Records`}
+        actions={
+          <>
+            <div className="inline-flex rounded-xl p-1 bg-white/10 border border-white/15">
+              <button
+                type="button"
+                onClick={() => setViewMode("table")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  viewMode === "table" ? "bg-blue-600 text-white shadow-sm" : "text-sky-100 hover:text-white"
+                }`}
+              >
+                <Table2 className="w-3.5 h-3.5" />
+                <span>Table</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("board")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  viewMode === "board" ? "bg-blue-600 text-white shadow-sm" : "text-sky-100 hover:text-white"
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Board</span>
+              </button>
+            </div>
+
             <button
               type="button"
-              onClick={() => setViewMode("table")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${
-                viewMode === "table" ? "bg-blue-600 text-white" : "text-[var(--text-secondary)]"
-              }`}
+              onClick={exportCsv}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white backdrop-blur-sm transition-colors"
             >
-              <Table2 className="w-3.5 h-3.5" />
-              <span>Table</span>
+              <Download className="w-4 h-4 text-sky-300" />
+              <span>Export CSV</span>
             </button>
+
             <button
               type="button"
-              onClick={() => setViewMode("board")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${
-                viewMode === "board" ? "bg-blue-600 text-white" : "text-[var(--text-secondary)]"
-              }`}
+              onClick={() => setShowNewModal(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-orange-500 hover:brightness-110 text-xs font-semibold text-white shadow-lg transition-all"
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Pipeline Board</span>
+              <Plus className="w-4 h-4" />
+              <span>Add Lead</span>
             </button>
-          </div>
+          </>
+        }
+      />
 
-          <button
-            type="button"
-            onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold btn-secondary"
-          >
-            <Download className="w-4 h-4 orbitex-text-accent" />
-            <span>Export CSV</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowNewModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold btn-primary"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Lead</span>
-          </button>
-        </div>
-      </div>
+      <AdminMetricStrip
+        items={[
+          { label: "Loaded Leads", value: leads.length, sub: `Filter: ${statusFilter}`, icon: Users, tone: "blue" },
+          { label: "Open Pipeline Value", value: `₹${openLeadSum.toLocaleString("en-IN")}`, sub: "Active deal estimates", icon: IndianRupee, tone: "indigo" },
+          { label: "Closed Won", value: wonCount, sub: "Converted customers", icon: Trophy, tone: "emerald" },
+          { label: "High Priority", value: highPriorityCount, sub: "Needs fast follow-up", icon: Sparkles, tone: "orange" }
+        ]}
+      />
 
       {/* Filters & Search */}
       <div className="flex flex-col md:flex-row gap-3 justify-between">

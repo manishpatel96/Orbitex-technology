@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Edit3, X } from "lucide-react";
+import { Plus, Trash2, Edit3, X, Briefcase, Box, FolderKanban, CheckCircle2, Sparkles, MonitorPlay } from "lucide-react";
 import api from "../../lib/api";
 import { useToast } from "../../context/ToastContext";
+import { AdminHeroHeader, AdminMetricStrip, AdminAnimatedCard } from "../../components/admin/AdminUiKit";
 
 // ---------- Services Manager ----------
 export function AdminServicesPage() {
@@ -72,62 +73,76 @@ export function AdminServicesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold">Services Catalog</h1>
-          <p className="text-xs text-[var(--text-secondary)]">Manage bilingual services, pricing labels, and visibility.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() =>
-            setEditing({
-              slug: "",
-              categoryId: data.categories[0]?.id || 1,
-              titleEn: "",
-              titleHi: "",
-              summaryEn: "",
-              summaryHi: "",
-              descriptionEn: "",
-              descriptionHi: "",
-              icon: "Globe",
-              startingPrice: "",
-              timelineText: "",
-              isFeatured: true,
-              isActive: true
-            })
-          }
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold btn-primary"
-        >
-          <Plus className="w-4 h-4" /> New Service
-        </button>
-      </div>
+      <AdminHeroHeader
+        eyebrow="Digital Catalog"
+        title="Services Catalog"
+        subtitle="Manage bilingual engineering services, starting prices, timelines, and featured home visibility."
+        icon={Briefcase}
+        badge={`${data.services.length} Services · ${data.categories.length} Pillars`}
+        actions={
+          <button
+            type="button"
+            onClick={() =>
+              setEditing({
+                slug: "",
+                categoryId: data.categories[0]?.id || 1,
+                titleEn: "",
+                titleHi: "",
+                summaryEn: "",
+                summaryHi: "",
+                descriptionEn: "",
+                descriptionHi: "",
+                icon: "Globe",
+                startingPrice: "",
+                timelineText: "",
+                isFeatured: true,
+                isActive: true
+              })
+            }
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-orange-500 hover:brightness-110 text-xs font-semibold text-white shadow-lg transition-all"
+          >
+            <Plus className="w-4 h-4" /> New Service
+          </button>
+        }
+      />
+
+      <AdminMetricStrip
+        colsClass="grid-cols-2 sm:grid-cols-3"
+        items={[
+          { label: "Total Services", value: data.services.length, sub: `${data.categories.length} engineering pillars`, icon: Briefcase, tone: "blue" },
+          { label: "Active Publicly", value: data.services.filter((s) => s.isActive).length, sub: "Visible on /services", icon: CheckCircle2, tone: "emerald" },
+          { label: "Featured Picks", value: data.services.filter((s) => s.isFeatured).length, sub: "Highlighted capabilities", icon: Sparkles, tone: "orange" }
+        ]}
+      />
 
       <div className="grid md:grid-cols-2 gap-4">
-        {data.services.map((srv) => (
-          <div key={srv.id} className="p-5 rounded-2xl orbitex-card space-y-2">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <span className="text-[11px] font-mono orbitex-text-accent">{srv.category?.nameEn}</span>
-                <h2 className="font-display font-bold text-lg">{srv.titleEn}</h2>
-                <div className="text-xs text-[var(--text-muted)]">{srv.titleHi}</div>
+        {data.services.map((srv, idx) => (
+          <AdminAnimatedCard key={srv.id} delay={idx * 0.03} tone={srv.isActive ? "blue" : "rose"}>
+            <div className="p-5 space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-mono orbitex-text-accent">{srv.category?.nameEn}</span>
+                  <h2 className="font-display font-bold text-lg">{srv.titleEn}</h2>
+                  <div className="text-xs text-[var(--text-muted)]">{srv.titleHi}</div>
+                </div>
+                <div className="flex gap-1 shrink-0">
+                  <button type="button" onClick={() => setEditing(srv)} className="p-2 rounded-lg hover:bg-[var(--bg-subtle)] orbitex-text-accent">
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                  <button type="button" onClick={() => remove(srv.id)} className="p-2 rounded-lg hover:bg-rose-500/10 text-rose-500">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-              <div className="flex gap-1">
-                <button type="button" onClick={() => setEditing(srv)} className="p-2 rounded-lg hover:bg-[var(--bg-subtle)] orbitex-text-accent">
-                  <Edit3 className="w-4 h-4" />
-                </button>
-                <button type="button" onClick={() => remove(srv.id)} className="p-2 rounded-lg hover:bg-[var(--bg-subtle)] text-rose-500">
-                  <Trash2 className="w-4 h-4" />
-                </button>
+              <p className="text-xs text-[var(--text-secondary)]">{srv.summaryEn}</p>
+              <div className="flex items-center justify-between text-[11px] pt-2.5 border-t border-[var(--border-subtle)]">
+                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{srv.startingPrice || "Custom"}</span>
+                <span className={`px-2 py-0.5 rounded-full font-semibold ${srv.isActive ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" : "bg-rose-500/15 text-rose-600 dark:text-rose-400"}`}>
+                  {srv.isActive ? "Active" : "Hidden"}
+                </span>
               </div>
             </div>
-            <p className="text-xs text-[var(--text-secondary)]">{srv.summaryEn}</p>
-            <div className="flex items-center justify-between text-[11px] pt-2 border-t border-[var(--border-subtle)]">
-              <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{srv.startingPrice || "Custom"}</span>
-              <span className={srv.isActive ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}>
-                {srv.isActive ? "Active" : "Hidden"}
-              </span>
-            </div>
-          </div>
+          </AdminAnimatedCard>
         ))}
       </div>
 
@@ -238,57 +253,73 @@ export function AdminProductsPage() {
     }
   }
 
+  const totalProductDemos = products.reduce((sum, pr) => sum + (pr._count?.demoRequests || 0), 0);
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold">SaaS Products & Demo Suites</h1>
-          <p className="text-xs text-[var(--text-secondary)]">Manage RestaurantOS, SalonOS, Garage Pro, CoachingOS, and new SaaS lines.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() =>
-            setEditing({
-              slug: "",
-              nameEn: "",
-              nameHi: "",
-              taglineEn: "",
-              taglineHi: "",
-              descriptionEn: "",
-              descriptionHi: "",
-              category: "Business SaaS",
-              statusLabel: "Interactive Demo Ready",
-              pricingSummary: "",
-              icon: "Box",
-              isActive: true,
-              isFeatured: true
-            })
-          }
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold btn-primary"
-        >
-          <Plus className="w-4 h-4" /> Add Product
-        </button>
-      </div>
+      <AdminHeroHeader
+        eyebrow="Flagship Suites"
+        title="SaaS Products & Demo Suites"
+        subtitle="Manage RestaurantOS, SalonOS, Garage Pro, CoachingOS, interactive product demos, and licensing pricing."
+        icon={Box}
+        badge={`${products.length} Active Platforms`}
+        actions={
+          <button
+            type="button"
+            onClick={() =>
+              setEditing({
+                slug: "",
+                nameEn: "",
+                nameHi: "",
+                taglineEn: "",
+                taglineHi: "",
+                descriptionEn: "",
+                descriptionHi: "",
+                category: "Business SaaS",
+                statusLabel: "Interactive Demo Ready",
+                pricingSummary: "",
+                icon: "Box",
+                isActive: true,
+                isFeatured: true
+              })
+            }
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-orange-500 hover:brightness-110 text-xs font-semibold text-white shadow-lg transition-all"
+          >
+            <Plus className="w-4 h-4" /> Add Product
+          </button>
+        }
+      />
+
+      <AdminMetricStrip
+        colsClass="grid-cols-2 sm:grid-cols-3"
+        items={[
+          { label: "Flagship SaaS Suites", value: products.length, sub: "Ready-to-deploy systems", icon: Box, tone: "blue" },
+          { label: "Total Demo Bookings", value: totalProductDemos, sub: "Tracked across suites", icon: MonitorPlay, tone: "orange" },
+          { label: "Featured on Home", value: products.filter((p) => p.isFeatured).length, sub: "Active showcase picks", icon: Sparkles, tone: "emerald" }
+        ]}
+      />
 
       <div className="grid md:grid-cols-2 gap-4">
-        {products.map((prod) => (
-          <div key={prod.id} className="p-5 rounded-2xl orbitex-card space-y-2">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[11px] font-mono orbitex-text-warm">{prod.category}</span>
-                <h2 className="font-display font-bold text-lg">{prod.nameEn}</h2>
-                <div className="text-xs text-[var(--text-muted)]">{prod.taglineEn}</div>
+        {products.map((prod, idx) => (
+          <AdminAnimatedCard key={prod.id} delay={idx * 0.04} tone="indigo">
+            <div className="p-5 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-mono orbitex-text-warm">{prod.category}</span>
+                  <h2 className="font-display font-bold text-lg">{prod.nameEn}</h2>
+                  <div className="text-xs text-[var(--text-muted)]">{prod.taglineEn}</div>
+                </div>
+                <div className="flex gap-1 shrink-0">
+                  <button type="button" onClick={() => setEditing(prod)} className="p-2 rounded-lg orbitex-text-accent hover:bg-[var(--bg-subtle)]"><Edit3 className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => remove(prod.id)} className="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10"><Trash2 className="w-4 h-4" /></button>
+                </div>
               </div>
-              <div className="flex gap-1">
-                <button type="button" onClick={() => setEditing(prod)} className="p-2 rounded-lg orbitex-text-accent hover:bg-[var(--bg-subtle)]"><Edit3 className="w-4 h-4" /></button>
-                <button type="button" onClick={() => remove(prod.id)} className="p-2 rounded-lg text-rose-500 hover:bg-[var(--bg-subtle)]"><Trash2 className="w-4 h-4" /></button>
+              <div className="flex justify-between items-center text-[11px] pt-2.5 border-t border-[var(--border-subtle)]">
+                <span className="px-2 py-0.5 rounded-full orbitex-pill-accent font-semibold">{prod._count?.demoRequests || 0} Demo Requests</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{prod.pricingSummary}</span>
               </div>
             </div>
-            <div className="flex justify-between text-[11px] pt-2 border-t border-[var(--border-subtle)]">
-              <span className="orbitex-text-accent">{prod._count?.demoRequests || 0} Demo Requests</span>
-              <span className="text-emerald-700 dark:text-emerald-400">{prod.pricingSummary}</span>
-            </div>
-          </div>
+          </AdminAnimatedCard>
         ))}
       </div>
 
@@ -405,67 +436,81 @@ export function AdminPortfolioPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold">Portfolio & Case Studies</h1>
-          <p className="text-xs text-[var(--text-secondary)]">Publish architectural case studies and live project demos.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() =>
-            setEditing({
-              slug: "",
-              titleEn: "",
-              titleHi: "",
-              category: "Web + CRM",
-              clientType: "SMB Implementation",
-              summaryEn: "",
-              summaryHi: "",
-              challengeEn: "",
-              challengeHi: "",
-              solutionEn: "",
-              solutionHi: "",
-              techStackText: "React, Node.js, MySQL",
-              liveDemoUrl: "",
-              isPublished: true,
-              isFeatured: true
-            })
-          }
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold btn-primary"
-        >
-          <Plus className="w-4 h-4" /> Add Case Study
-        </button>
-      </div>
+      <AdminHeroHeader
+        eyebrow="Engineering Showcase"
+        title="Portfolio & Case Studies"
+        subtitle="Publish verified architectural case studies, technology stacks, and interactive implementation blueprints."
+        icon={FolderKanban}
+        badge={`${projects.length} Published`}
+        actions={
+          <button
+            type="button"
+            onClick={() =>
+              setEditing({
+                slug: "",
+                titleEn: "",
+                titleHi: "",
+                category: "Web + CRM",
+                clientType: "SMB Implementation",
+                summaryEn: "",
+                summaryHi: "",
+                challengeEn: "",
+                challengeHi: "",
+                solutionEn: "",
+                solutionHi: "",
+                techStackText: "React, Node.js, MySQL",
+                liveDemoUrl: "",
+                isPublished: true,
+                isFeatured: true
+              })
+            }
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-orange-500 hover:brightness-110 text-xs font-semibold text-white shadow-lg transition-all"
+          >
+            <Plus className="w-4 h-4" /> Add Case Study
+          </button>
+        }
+      />
+
+      <AdminMetricStrip
+        colsClass="grid-cols-2 sm:grid-cols-3"
+        items={[
+          { label: "Total Case Studies", value: projects.length, sub: "Architecture breakdowns", icon: FolderKanban, tone: "blue" },
+          { label: "Published Live", value: projects.filter((p) => p.isPublished).length, sub: "Visible on /portfolio", icon: CheckCircle2, tone: "emerald" },
+          { label: "Featured Picks", value: projects.filter((p) => p.isFeatured).length, sub: "Pinned on homepage", icon: Sparkles, tone: "orange" }
+        ]}
+      />
 
       <div className="grid md:grid-cols-2 gap-4">
-        {projects.map((p) => (
-          <div key={p.id} className="p-5 rounded-2xl orbitex-card space-y-2">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[11px] font-mono orbitex-text-accent">{p.category}</span>
-                <h2 className="font-display font-bold text-lg">{p.titleEn}</h2>
-                <div className="text-xs text-[var(--text-muted)]">{p.clientType}</div>
+        {projects.map((p, idx) => (
+          <AdminAnimatedCard key={p.id} delay={idx * 0.04} tone="blue">
+            <div className="p-5 space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-mono orbitex-text-accent">{p.category}</span>
+                  <h2 className="font-display font-bold text-lg">{p.titleEn}</h2>
+                  <div className="text-xs text-[var(--text-muted)]">{p.clientType}</div>
+                </div>
+                <div className="flex gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditing({
+                        ...p,
+                        techStackText: (p.techStackJson || []).join(", ")
+                      })
+                    }
+                    className="p-2 rounded-lg orbitex-text-accent hover:bg-[var(--bg-subtle)]"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                  <button type="button" onClick={() => remove(p.id)} className="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-              <div className="flex gap-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setEditing({
-                      ...p,
-                      techStackText: (p.techStackJson || []).join(", ")
-                    })
-                  }
-                  className="p-2 rounded-lg orbitex-text-accent hover:bg-[var(--bg-subtle)]"
-                >
-                  <Edit3 className="w-4 h-4" />
-                </button>
-                <button type="button" onClick={() => remove(p.id)} className="p-2 rounded-lg text-rose-400 hover:bg-[var(--bg-subtle)]">
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
+              <p className="text-xs text-[var(--text-secondary)]">{p.summaryEn}</p>
             </div>
-            <p className="text-xs text-[var(--text-secondary)]">{p.summaryEn}</p>
-          </div>
+          </AdminAnimatedCard>
         ))}
       </div>
 

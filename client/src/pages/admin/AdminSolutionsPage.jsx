@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import api, { resolveUploadUrl } from "../../lib/api";
 import { useToast } from "../../context/ToastContext";
+import { AdminHeroHeader, AdminMetricStrip } from "../../components/admin/AdminUiKit";
 
 function slugify(str) {
   return String(str || "")
@@ -390,66 +391,54 @@ export function AdminSolutionsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header + Quick Links to Customer Enquiries & Demo Requests */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold">500+ Software Solutions & Categories Manager</h1>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Add/edit/delete 500+ software items, manage 50 categories, upload screenshots, set pricing plans, and toggle featured priorities.
-          </p>
-        </div>
+      <AdminHeroHeader
+        eyebrow="Digital Catalog Control"
+        title="500+ Software Solutions & Categories Manager"
+        subtitle="Add, edit, or delete software platforms across all 50 categories, upload screenshots, update plans, and curate Top 10 priorities."
+        icon={Layers}
+        badge={`${stats.totalItems || 500} Solutions · ${stats.categoryCount || 50} Categories`}
+        actions={
+          <>
+            <Link
+              to="/admin/customers"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white backdrop-blur-sm transition-colors"
+            >
+              <MonitorPlay className="w-3.5 h-3.5 text-orange-300" />
+              <span>Demo Requests</span>
+            </Link>
+            <Link
+              to="/admin/leads"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white backdrop-blur-sm transition-colors"
+            >
+              <Users className="w-3.5 h-3.5 text-sky-300" />
+              <span>Enquiries</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() =>
+                tab === "categories"
+                  ? setEditingCategory(emptyCategoryForm(categories))
+                  : setEditingItem(emptySolutionForm(categories))
+              }
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-orange-500 hover:brightness-110 text-xs font-semibold text-white shadow-lg transition-all"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{tab === "categories" ? "Add Category" : "Add Software"}</span>
+            </button>
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/admin/customers"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold btn-secondary"
-          >
-            <MonitorPlay className="w-3.5 h-3.5 text-orange-400" />
-            <span>Demo Requests</span>
-          </Link>
-          <Link
-            to="/admin/leads"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold btn-secondary"
-          >
-            <Users className="w-3.5 h-3.5 orbitex-text-accent" />
-            <span>Customer Enquiries</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() =>
-              tab === "categories"
-                ? setEditingCategory(emptyCategoryForm(categories))
-                : setEditingItem(emptySolutionForm(categories))
-            }
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold btn-primary"
-          >
-            <Plus className="w-4 h-4" />
-            <span>{tab === "categories" ? "Add Category" : "Add Software"}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Live Catalogue KPIs */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        {[
-          { label: "Total Software", val: stats.totalItems, icon: Box },
-          { label: "Categories", val: stats.categoryCount, icon: Layers },
-          { label: "Active Public", val: stats.activeItems, icon: Check },
-          { label: "Featured Picks", val: stats.featuredItems, icon: Sparkles },
-          { label: "Top Priorities", val: stats.priorityItems, icon: Star }
-        ].map((k) => {
-          const Icon = k.icon;
-          return (
-            <div key={k.label} className="p-4 rounded-2xl orbitex-card flex items-center justify-between">
-              <div>
-                <div className="text-[11px] text-[var(--text-muted)]">{k.label}</div>
-                <div className="font-display text-xl font-bold mt-0.5">{k.val}</div>
-              </div>
-              <Icon className="w-4 h-4 orbitex-text-accent" />
-            </div>
-          );
-        })}
-      </div>
+      <AdminMetricStrip
+        colsClass="grid-cols-2 sm:grid-cols-5"
+        items={[
+          { label: "Total Software", value: stats.totalItems, icon: Box, tone: "blue" },
+          { label: "Categories", value: stats.categoryCount, icon: Layers, tone: "indigo" },
+          { label: "Active Public", value: stats.activeItems, icon: Check, tone: "emerald" },
+          { label: "Featured Picks", value: stats.featuredItems, icon: Sparkles, tone: "orange" },
+          { label: "Top Priorities", value: stats.priorityItems, icon: Star, tone: "rose" }
+        ]}
+      />
 
       {/* Tabs: Software Items (500) vs Categories (50) */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
