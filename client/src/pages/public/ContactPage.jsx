@@ -160,7 +160,7 @@ export function ContactPage() {
     }
   }
 
-  const whatsappNum = (settings.whatsapp_number || "919758398954").replace(/[^0-9]/g, "");
+  const whatsappNum = (settings.whatsapp_number || "917061399455").replace(/[^0-9]/g, "");
   const contactPhoneDisplay = settings.contact_phone || "+91 97583 98954";
   const contactPhoneHref = `tel:${contactPhoneDisplay.replace(/[^+\d]/g, "")}`;
 

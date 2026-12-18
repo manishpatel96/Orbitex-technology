@@ -53,7 +53,7 @@ export function TeamPage() {
   const [founderTab, setFounderTab] = useState("vision");
 
   const settings = bootstrap.settings || {};
-  const waNum = String(settings.whatsapp_number || "919758398954").replace(/[^0-9]/g, "");
+  const waNum = String(settings.whatsapp_number || "917061399455").replace(/[^0-9]/g, "");
   const phoneDisplay = settings.contact_phone || "+91 97583 98954";
   const phoneHref = `tel:${phoneDisplay.replace(/[^+\d]/g, "")}`;
 

@@ -119,7 +119,7 @@ async function seed() {
     { key: "domain", value: "orbitextechnologies.com", group: "company" },
     { key: "contact_email", value: "hello@orbitextechnologies.com", group: "contact" },
     { key: "contact_phone", value: "+91 97583 98954", group: "contact" },
-    { key: "whatsapp_number", value: "919758398954", group: "contact" },
+    { key: "whatsapp_number", value: "917061399455", group: "contact" },
     {
       key: "whatsapp_prefill",
       value: "Hello Orbitex Technologies, I would like to discuss a software/website solution for my business.",
