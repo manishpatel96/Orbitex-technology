@@ -58,10 +58,34 @@ export function TeamPage() {
   const phoneHref = `tel:${phoneDisplay.replace(/[^+\d]/g, "")}`;
 
   useEffect(() => {
-    api
-      .get("/api/public/team")
-      .then(({ data }) => setMembers(data.data || []))
-      .finally(() => setLoading(false));
+    let active = true;
+
+    async function loadMembers() {
+      try {
+        const { data } = await api.get("/api/public/team", {
+          params: { _ts: Date.now() }
+        });
+        if (active) setMembers(data.data || []);
+      } catch (err) {
+        console.error("Team load failed:", err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") loadMembers();
+    }
+
+    loadMembers();
+    window.addEventListener("focus", loadMembers);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      active = false;
+      window.removeEventListener("focus", loadMembers);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, []);
 
   const founder =

@@ -13,7 +13,7 @@ export function AboutPage() {
 
   useEffect(() => {
     api
-      .get("/api/public/team")
+      .get("/api/public/team", { params: { _ts: Date.now() } })
       .then(({ data }) => {
         const list = data?.data || [];
         const match = list.find((m) => /founder/i.test(m.roleEn || "") || m.sortOrder === 1) || list[0] || null;
